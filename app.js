@@ -11,11 +11,11 @@ function clock(seconds) {
   return Math.floor(whole / 60) + ":" + String(whole % 60).padStart(2, "0");
 }
 
-// Full trials already run at triple simulation speed. Other clips use their own timeline.
+// The teaser clock shows simulation time. Comparisons use file time at 3× playback.
 const trialEncodingSpeed = 3;
 const playbackSpeed = 3;
-function configurePlayback(video, encodedSpeed = 1) {
-  video.defaultPlaybackRate = video.playbackRate = playbackSpeed / encodedSpeed;
+function configurePlayback(video, rate = playbackSpeed) {
+  video.defaultPlaybackRate = video.playbackRate = rate;
   video.setAttribute("controlslist", "noplaybackrate");
 }
 
@@ -168,7 +168,7 @@ function watchClip(video, onBlocked) {
 // until there's enough contiguous data to rejoin the shared timeline.
 function canAlign(video, time) {
   if (video.readyState < 3 || video.paused || video.seeking) return false;
-  const end = Math.min(time + 1.25, video.duration - .01);
+  const end = Math.min(time + 1.25 * video.playbackRate, video.duration - .01);
   for (let i = 0; i < video.buffered.length; i++) {
     if (video.buffered.start(i) <= time && video.buffered.end(i) >= end) return true;
   }
@@ -190,7 +190,7 @@ class VideoGroup {
     this.offset = 0;
     this.lastTime = 0;
     this.dragging = false;
-    this.timeScale = root.dataset.player === "planner" ? 1 : trialEncodingSpeed;
+    this.timeScale = root.dataset.player === "teaser" ? trialEncodingSpeed : 1;
     this.slider.title = this.timeScale === 1 ? "Replay time" : "Simulation time. Shorter clips loop within the longest trial.";
 
     const observer = new IntersectionObserver(entries => {
@@ -202,7 +202,7 @@ class VideoGroup {
     }, {threshold: .06});
 
     for (const video of this.videos) {
-      configurePlayback(video, trialEncodingSpeed);
+      configurePlayback(video, root.dataset.player === "comparisons" ? playbackSpeed : 1);
       video.loop = true;
       watchClip(video, () => {
         if (this.active.every(v => v.paused)) {
@@ -421,7 +421,7 @@ taskTabs.forEach((tab, index) => {
 
 // Native modal focus management and Escape handling.
 const zoom = one("#lbZoomBtn");
-function showMedia(media, title, encodedSpeed = 1) {
+function showMedia(media, title, rate = playbackSpeed) {
   const isVideo = media instanceof HTMLVideoElement;
   stage.replaceChildren(media);
   const caption = one("#lightboxCaption");
@@ -436,7 +436,7 @@ function showMedia(media, title, encodedSpeed = 1) {
   refreshPlayers();
   stage.scrollTo(0, 0);
   if (isVideo) {
-    configurePlayback(media, encodedSpeed);
+    configurePlayback(media, rate);
     media.play().catch(() => { media.controls = true; });
   }
 }
@@ -562,7 +562,7 @@ all(".zoom-vid-btn, .detail-btn").forEach(button => {
     const label = detail ? "AgentDexter · Final tightening" : source.getAttribute("aria-label");
     const goals = !detail && one(".agent-goal", button.parentElement);
     if (goals) video.currentTime = source.currentTime;
-    showMedia(video, label, detail ? 1 : trialEncodingSpeed);
+    showMedia(video, label, detail ? playbackSpeed : source.defaultPlaybackRate);
     if (goals) {
       const copy = goals.cloneNode(true);
       copy.id = "lightboxGoal";
@@ -735,7 +735,7 @@ choiceButton.onclick = () => {
   enlarged.removeAttribute("aria-hidden");
   enlarged.muted = enlarged.controls = true;
   enlarged.currentTime = choiceVideo.currentTime;
-  showMedia(enlarged, currentChoice.textContent + " · AgentDexter without and with the Planner", trialEncodingSpeed);
+  showMedia(enlarged, currentChoice.textContent + " · AgentDexter without and with the Planner", choiceVideo.defaultPlaybackRate);
 };
 loadChoice(currentChoice);
 
