@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AgentDexter: Bridging Agentic Reasoning and In-Hand Control for Dexterous Manipulation</title>
+    <meta name="description" content="AgentDexter coordinates arm motion and in-hand control for hammering, light bulb installation and screwdriver tightening without task demonstrations." />
+    <meta name="theme-color" content="#0B0F14" />
+    <link rel="canonical" href="https://agentdexter-robotics.github.io/" />
+    <meta property="og:url" content="https://agentdexter-robotics.github.io/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="AgentDexter: Bridging Agentic Reasoning and In-Hand Control for Dexterous Manipulation" />
+    <meta property="og:description" content="AgentDexter coordinates arm motion and in-hand control for hammering, light bulb installation and screwdriver tightening without task demonstrations." />
+    <meta property="og:image" content="https://agentdexter-robotics.github.io/assets/figures/figure1_teaser.png" />
+    <meta property="og:image:width" content="2800" />
+    <meta property="og:image:height" content="922" />
+    <meta property="og:image:alt" content="Three sequences show grasping, reorientation, contact and tool use." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="AgentDexter: Bridging Agentic Reasoning and In-Hand Control for Dexterous Manipulation" />
+    <meta name="twitter:description" content="AgentDexter coordinates arm motion and in-hand control for hammering, light bulb installation and screwdriver tightening without task demonstrations." />
+    <meta name="twitter:image" content="https://agentdexter-robotics.github.io/assets/figures/figure1_teaser.png" />
+    <meta name="twitter:image:alt" content="Three sequences show grasping, reorientation, contact and tool use." />
+    <link rel="icon" type="image/svg+xml" href="assets/mark.svg" />
+    <link rel="preload" href="assets/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="styles.css?v=stage26" />
+    <script defer src="app.js?v=stage28"></script>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="symbols">
+      <symbol id="i-gpt" viewBox="91.88 117.71 14 14"><path d="M 104.566 123.188 C 104.867 122.051 104.574 120.793 103.688 119.906 C 102.797 119.016 101.539 118.719 100.406 119.023 C 99.574 118.195 98.336 117.82 97.121 118.145 C 95.91 118.473 95.023 119.414 94.719 120.547 C 93.586 120.852 92.645 121.734 92.32 122.953 C 91.992 124.164 92.367 125.402 93.195 126.23 C 92.895 127.363 93.188 128.625 94.078 129.512 C 94.965 130.402 96.227 130.695 97.359 130.395 C 98.188 131.223 99.426 131.598 100.641 131.273 C 101.855 130.945 102.738 130.004 103.043 128.871 C 104.176 128.566 105.121 127.68 105.445 126.465 C 105.77 125.254 105.395 124.016 104.566 123.188 Z M 103.141 120.453 C 103.742 121.055 103.992 121.875 103.887 122.66 L 101.055 121.023 C 100.938 120.957 100.789 120.957 100.672 121.023 L 97.359 122.938 L 97.359 121.684 C 97.359 121.594 97.406 121.512 97.48 121.469 L 100.004 120.012 C 101.004 119.453 102.289 119.602 103.141 120.453 Z M 98.883 122.949 L 100.406 123.828 L 100.406 125.59 L 98.883 126.469 L 97.359 125.59 L 97.359 123.828 Z M 95.375 121.387 C 95.395 120.246 96.164 119.203 97.324 118.891 C 98.145 118.672 98.98 118.867 99.609 119.352 L 96.777 120.984 C 96.66 121.055 96.586 121.18 96.586 121.316 L 96.586 125.145 L 95.5 124.516 C 95.426 124.473 95.375 124.391 95.375 124.301 Z M 93.062 123.152 C 93.285 122.324 93.871 121.699 94.605 121.402 L 94.605 124.668 C 94.605 124.805 94.676 124.934 94.797 125 L 98.109 126.914 L 97.023 127.539 C 96.949 127.582 96.852 127.586 96.777 127.539 L 94.254 126.086 C 93.27 125.496 92.754 124.312 93.062 123.152 Z M 94.625 128.965 C 94.02 128.363 93.773 127.543 93.879 126.758 L 96.707 128.391 C 96.824 128.461 96.973 128.461 97.09 128.391 L 100.406 126.48 L 100.406 127.734 C 100.406 127.824 100.359 127.906 100.281 127.949 L 97.758 129.406 C 96.758 129.965 95.473 129.816 94.625 128.965 Z M 102.387 128.027 C 102.371 129.172 101.602 130.215 100.441 130.527 C 99.617 130.746 98.781 130.551 98.156 130.066 L 100.984 128.434 C 101.102 128.363 101.176 128.238 101.176 128.102 L 101.176 124.273 L 102.262 124.902 C 102.34 124.945 102.387 125.027 102.387 125.117 Z M 104.699 126.266 C 104.477 127.09 103.891 127.719 103.16 128.016 L 103.16 124.75 C 103.16 124.613 103.086 124.484 102.965 124.418 L 99.652 122.504 L 100.738 121.879 C 100.816 121.836 100.91 121.832 100.988 121.879 L 103.508 123.332 C 104.492 123.922 105.012 125.105 104.699 126.266"/></symbol>
+      <symbol id="i-paper" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H5V3h1Zm7 0v6h6M9 13h6m-6 4h5"/></symbol>
+      <symbol id="i-quote" viewBox="0 0 24 24"><path d="M4 13V6h6v7l-3 5H4l3-5Zm10 0V6h6v7l-3 5h-3l3-5Z"/></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+      <symbol id="i-zoom" viewBox="0 0 24 24"><path d="M17 10.5A6.5 6.5 0 1 1 4 10.5a6.5 6.5 0 1 1 13 0ZM15.5 15.5l5 5m-13-10h6m-3-3v6"/></symbol>
+      <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 5v5h5M4.4 10a8 8 0 1 1 .5 6"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h11v12H9zM5 15H4V3h11v2"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.8v14.4L19 12Z"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6.5 5h3v14h-3Zm8 0h3v14h-3Z"/></symbol>
+    </svg>
+    <header class="on-dark">
+      <nav class="wrap" aria-label="Section navigation">
+        <a class="brand" href="#hero"><img src="assets/mark.svg" alt="" width="30" height="30" />AgentDexter</a>
+        <div class="nav-links">
+          <a href="#comparisons">Videos</a>
+          <a href="#motivations">Motivations</a>
+          <a href="#method">Method</a>
+          <a href="#results">Results</a>
+          <a href="#ablations">Ablations</a>
+          <a href="#bibtex">Citation</a>
+        </div>
+      </nav>
+    </header>
+    <main>
+      <section id="hero" class="dark">
+        <div class="wrap hero-heading">
+          <h1>AgentDexter<span>Bridging Agentic Reasoning and <span class="in-hand">In-Hand</span> Control for Dexterous Manipulation</span></h1>
+          <div class="authors"><span>Junzhe Xie<sup>*</sup></span>, <span>Chengjie Zhang<sup>*</sup></span>, <span>Zeyuan Chen</span>, <span>Tianyu Wang</span>, <span>Yang Yang</span>, <span>Pengkun Wei</span>, <span>Baoxiong Jia<sup>†</sup></span>, <span>Siyuan Huang<sup>†</sup></span></div>
+          <p class="credits"><sup>*</sup>Equal contribution  ·  <sup>†</sup>Corresponding authors</p>
+        </div>
+        <div class="teaser-strip" data-player="teaser">
+          <div class="hero-tabs" role="group" aria-label="Featured task">
+            <button aria-pressed="true">Hammering</button>
+            <button aria-pressed="false">Light Bulb</button>
+            <button aria-pressed="false">Screwdriver</button>
+          </div>
+          <div class="video-grid">
+            <article class="vid-card">
+              <div class="vid-frame">
+                <video src="assets/videos/hammer_agentdex.mp4?v=1219b" poster="assets/posters/hammer_agentdex.webp" muted playsinline preload="metadata" data-sync="teaser" data-run="01" aria-describedby="goal-hammer" aria-label="Hammering · AgentDexter · Success"></video>
+                <span class="agent-goal" id="goal-hammer">
+                  <span class="goal-label"><svg role="img" aria-label="GPT"><use href="#i-gpt"></use></svg>:</span>
+                  <span data-step="0">Grip and lift the hammer.</span>
+                  <span data-step="279" hidden>Turn the striking face down.</span>
+                  <span data-step="458" hidden>Aim at the nail head.</span>
+                  <span data-step="655" hidden>Drive the nail into the block.</span>
+                </span>
+                <button class="zoom-vid-btn" aria-label="Enlarge Hammering · AgentDexter · Success"><svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg></button>
+              </div>
+              <div class="vid-meta"><h3>Hammering</h3><span class="count" title="Successful trials out of ten">10/10</span></div>
+            </article>
+            <article class="vid-card">
+              <div class="vid-frame">
+                <video src="assets/videos/bulb_agentdex.mp4?v=1219b" poster="assets/posters/bulb_agentdex.webp" muted playsinline preload="metadata" data-sync="teaser" data-run="01" aria-describedby="goal-bulb" aria-label="Light Bulb · AgentDexter · Success"></video>
+                <span class="agent-goal" id="goal-bulb">
+                  <span class="goal-label"><svg role="img" aria-label="GPT"><use href="#i-gpt"></use></svg>:</span>
+                  <span data-step="0">Grip and lift the bulb.</span>
+                  <span data-step="316" hidden>Point the base at the socket.</span>
+                  <span data-step="505" hidden>Guide the base into the socket.</span>
+                  <span data-step="722" hidden>Recenter the bulb and try again.</span>
+                  <span data-step="850" hidden>Twist until the bulb lights up.</span>
+                </span>
+                <button class="zoom-vid-btn" aria-label="Enlarge Light Bulb · AgentDexter · Success"><svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg></button>
+              </div>
+              <div class="vid-meta"><h3>Light Bulb</h3><span class="count" title="Successful trials out of ten">10/10</span></div>
+            </article>
+            <article class="vid-card">
+              <div class="vid-frame">
+                <video src="assets/videos/screw_agentdex.mp4?v=1219c" poster="assets/posters/screw_agentdex.webp" muted playsinline preload="metadata" data-sync="teaser" data-run="05" aria-describedby="goal-screw" aria-label="Screwdriver · AgentDexter · Success"></video>
+                <span class="agent-goal" id="goal-screw">
+                  <span class="goal-label"><svg role="img" aria-label="GPT"><use href="#i-gpt"></use></svg>:</span>
+                  <span data-step="0">Grip and lift the screwdriver.</span>
+                  <span data-step="303" hidden>Point the tip straight down.</span>
+                  <span data-step="445" hidden>Move the tip over the bolt.</span>
+                  <span data-step="715" hidden>Guide the tip into the recess.</span>
+                  <span data-step="975" hidden>Correct the angle of the tip.</span>
+                  <span data-step="1181" hidden>Seat the tip in the bolt.</span>
+                  <span data-step="1610" hidden>Turn the handle clockwise.</span>
+                </span>
+                <button class="zoom-vid-btn" aria-label="Enlarge Screwdriver · AgentDexter · Success"><svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg></button>
+                <button class="detail-btn" data-clip="assets/videos/screw_run05_closeup.mp4?v=1219c" aria-label="Watch screwdriver close-up"><svg class="icon" aria-hidden="true"><use href="#i-zoom"></use></svg>Close-up</button>
+              </div>
+              <div class="vid-meta"><h3>Screwdriver</h3><span class="count" title="Successful trials out of ten">5/10</span></div>
+            </article>
+          </div>
+          <div class="dock">
+            <div class="sync-controls" role="group" aria-label="Demonstrations playback">
+              <button class="play-toggle" data-action="play" aria-label="Play" title="Play"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg></button>
+              <button data-action="restart" aria-label="Restart" title="Restart"><svg class="icon" aria-hidden="true"><use href="#i-restart"></use></svg></button>
+              <input type="range" min="0" max="1000" step="1" value="0" aria-label="Seek demonstrations" />
+              <span class="time" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+        <div class="wrap">
+          <h2 id="highlights" class="kpi-heading">
+            <span>Higher success.</span> <span>Fewer tokens.</span> <a href="#workspace">A smaller workspace footprint.</a>
+          </h2>
+          <div class="kpis" role="group" aria-label="AgentDexter compared with Pure AGP">
+            <div>
+              <span>Overall success</span>
+              <strong title="20 percentage points">+<span data-count>20</span> <small>pts</small></strong>
+              <dl><dt>Pure AGP</dt><dd>63.3%</dd><dt>AgentDexter</dt><dd>83.3%</dd></dl>
+            </div>
+            <div>
+              <span>Tokens per trial</span>
+              <strong>−<span data-count>84</span>%</strong>
+              <dl><dt>Pure AGP</dt><dd>5,497k</dd><dt>AgentDexter</dt><dd>879k</dd></dl>
+            </div>
+            <div>
+              <span>Bulb TCP rotation</span>
+              <strong>−<span data-count>82.8</span>%</strong>
+              <dl><dt>Pure AGP</dt><dd>1,016.2°</dd><dt>AgentDexter</dt><dd>174.6°</dd></dl>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="comparisons" class="dark">
+        <div class="wrap" data-player="comparisons">
+          <h2>Video Comparisons</h2>
+          <div class="task-tabs" role="tablist" aria-label="Task">
+            <button role="tab" aria-controls="panel-screwdriver" aria-selected="true" data-task="screwdriver">Screwdriver</button>
+            <button role="tab" aria-controls="panel-bulb" aria-selected="false" tabindex="-1" data-task="bulb">Light Bulb</button>
+            <button role="tab" aria-controls="panel-hammer" aria-selected="false" tabindex="-1" data-task="hammer">Hammer</button>
+          </div>
+          <div class="task-panel active" role="tabpanel" aria-label="Screwdriver" id="panel-screwdriver">
+            <div class="video-grid">
+              <article class="vid-card" data-method="pure">
+                <div class="vid-meta"><h3>Pure AGP</h3><span class="count" title="Successful trials out of ten">0/10</span></div>
+                <div class="vid-frame">
+                  <video src="assets/videos/screw_pure_agp.mp4?v=1219b" poster="assets/posters/screw_pure_agp.webp" muted playsinline preload="metadata" data-sync="panel-screwdriver" data-run="10" aria-label="Screwdriver · Pure AGP · Timeout"></video>
+                  <button class="zoom-vid-btn" aria-label="Enlarge Screwdriver · Pure AGP · Timeout"><svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg></button>
+                </div>
+              </article>
+              <article class="vid-card" data-method="planner">
+                <div class="vid-meta"><h3>AgentDexter <a href="#planner" title="See how planning arm and finger movements in advance changes the task">w/o Planner</a></h3><span class="count" title="Successful trials out of ten">0/10</span></div>
+                <div class="vid-frame">
+                  <video src="assets/videos/screw_no_planner_run01.mp4" poster="assets/posters/screw_no_planner_run01.webp" muted playsinline preload="metadata" data-sync="panel-screwdriver" data-run="01" aria-label="Screwdriver · AgentDexter w/o Planner · Timeout"></video>
+                  <button class="zoom-vid-btn" aria-label="Enlarge Screwdriver · AgentDexter w/o Planner · Timeout"><svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg></button>
+                </div>
+              </article>
+              <article class="vid-card" data-method="ours">
+                <div class="vid-meta"><h3>AgentDexter</h3><span class="count" title="Successful trials out of ten">5/10</span></div>
+                <div class="vid-frame">
+                  <video src="assets/videos/screw_agentdex.mp4?v=1219c" poster="assets/posters/screw_agentdex.webp" muted playsinline preload="metadata" data-sync="panel-screwdriver" data-run="05" aria-label="Screwdriver · AgentDexter · Success"></video>
+                  <button class="zoom-vid-btn" aria-label="Enlarge Screwdriver · AgentDexter · Success"><svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg></button>
+                  <button class="detail-btn" data-clip="assets/videos/screw_run05_closeup.mp4?v=1219c" aria-label="Watch screwdriver close-up"><svg class="icon" aria-hidden="true"><use href="#i-zoom"></use></svg>Close-up</button>
+                </div>
+              </article>
+            </div>
+          </div>
+          <div class="task-panel" role="tabpanel" aria-label="Light Bulb" id="panel-bulb" hidden>
+            <div class="video-grid">
+              <article class="vid-card" data-method="pure">
+                <div class="vid-meta"><h3>Pure AGP</h3><span class="count" title="Successful trials out of ten">10/10</span></div>
+                <div class="vid-frame">
+                  <video src="assets/videos/bulb_pure_agp.mp4?v=1219b" poster="assets/posters/bulb_pure_agp.webp" muted playsinline preload="metadata" data-sync="panel-bulb" data-run="02" aria-label="Light Bulb · Pure AGP · Success"></video>
+                  <button class="zoom-vid-btn" aria-label="Enlarge Light Bulb · Pure AGP · Success"><svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg></button>
+                </div>
+              </article>
+              <article class="vid-card" data-method="planner">
+                <div class="vid-meta"><h3>AgentDexter <a href="#planner" title="See how planning arm and finger movements in advance changes the task">w/o Planner</a></h3><span class="count" title="Successful trials out of ten">10/10</span></div>
+                <div class="vid-frame">
+                  <video src="assets/videos/bulb_no_planner.mp4?v=1219b" poster="assets/posters/bulb_no_planner.webp" muted playsinline preload="metadata" data-sync="panel-bulb" data-run="10" aria-label="Light Bulb · AgentDexter w/o Planner · Success"></video>
+                  <button class="zoom-vid-btn" aria-label="Enlarge Light Bulb · AgentDexter w/o Planner · Success"><svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg></button>
+                </div>
+              </article>
+              <article class="vid-card" data-method="ours">
+                <div class="vid-meta"><h3>AgentDexter</h3><span class="count" title="Successful trials out of ten">10/10</span></div>
+                <div class="vid-frame">
+                  <video src="assets/videos/bulb_agentdex.mp4?v=1219b" poster="assets/posters/bulb_agentdex.webp" muted playsinline preload="metadata" data-sync="panel-bulb" data-run="01" aria-label="Light Bulb · AgentDexter · Success"></video>
+                  <button class="zoom-vid-btn" aria-label="Enlarge Light Bulb · AgentDexter · Success"><svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg></button>
+                </div>
+              </article>
+            </div>
+          </div>
+          <div class="task-panel" role="tabpanel" aria-label="Hammer" id="panel-hammer" hidden>
+            <div class="video-grid">
+              <article class="vid-card" data-method="pure">
+                <div class="vid-meta"><h3>Pure AGP</h3><span class="count" title="Successful trials out of ten">9/10</span></div>
+                <div class="vid-frame">
+                  <video src="assets/videos/hammer_pure_agp.mp4?v=1219b" poster="assets/posters/hammer_pure_agp.webp" muted playsinline preload="metadata" data-sync="panel-hammer" data-run="01" aria-label="Hammering · Pure AGP · Success"></video>
+                  <button class="zoom-vid-btn" aria-label="Enlarge Hammering · Pure AGP · Success"><svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg></button>
+                </div>
+              </article>
+              <article class="vid-card" data-method="planner">
+                <div class="vid-meta"><h3>AgentDexter <a href="#planner" title="See how planning arm and finger movements in advance changes the task">w/o Planner</a></h3><span class="count" title="Successful trials out of ten">10/10</span></div>
+                <div class="vid-frame">
+                  <video src="assets/videos/hammer_no_planner.mp4?v=1219b" poster="assets/posters/hammer_no_planner.webp" muted playsinline preload="metadata" data-sync="panel-hammer" data-run="01" aria-label="Hammering · AgentDexter w/o Planner · Success"></video>
+                  <button class="zoom-vid-btn" aria-label="Enlarge Hammering · AgentDexter w/o Planner · Success"><svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg></button>
+                </div>
+              </article>
+              <article class="vid-card" data-method="ours">
+                <div class="vid-meta"><h3>AgentDexter</h3><span class="count" title="Successful trials out of ten">10/10</span></div>
+                <div class="vid-frame">
+                  <video src="assets/videos/hammer_agentdex.mp4?v=1219b" poster="assets/posters/hammer_agentdex.webp" muted playsinline preload="metadata" data-sync="panel-hammer" data-run="01" aria-label="Hammering · AgentDexter · Success"></video>
+                  <button class="zoom-vid-btn" aria-label="Enlarge Hammering · AgentDexter · Success"><svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg></button>
+                </div>
+              </article>
+            </div>
+          </div>
+          <div class="dock">
+            <div class="sync-controls" role="group" aria-label="Comparisons playback">
+              <button class="play-toggle" data-action="play" aria-label="Play" title="Play"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg></button>
+              <button data-action="restart" aria-label="Restart" title="Restart"><svg class="icon" aria-hidden="true"><use href="#i-restart"></use></svg></button>
+              <input type="range" min="0" max="1000" step="1" value="0" aria-label="Seek comparisons" />
+              <span class="time" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="motivations">
+        <div class="wrap">
+          <h2>Motivations</h2>
+          <p class="intro narrow">How can a reasoning agent guide a robot hand without specifying every finger movement?</p>
+          <ol class="motion-flow" aria-label="How AgentDexter turns a request into finger movements">
+            <li>
+              <h3>Agent</h3>
+              <p>“Point the screwdriver tip straight down.”</p>
+            </li>
+            <li>
+              <h3>Language-to-pose interface</h3>
+              <p>The interface selects a stable pose reachable from the current grasp.</p>
+            </li>
+            <li>
+              <h3>System 0</h3>
+              <p>The low-level controller coordinates the fingers to turn the screwdriver while keeping a firm grip.</p>
+            </li>
+          </ol>
+          <figure class="paper-fig" id="fig-1">
+            <button class="figure-view" aria-label="Enlarge the tool-use sequences"><img alt="Three sequences show grasping, reorientation, contact and tool use." height="922" loading="lazy" src="assets/figures/figure1_teaser.png?v=1219b" width="2800"/><svg class="icon" aria-hidden="true"><use href="#i-zoom"></use></svg></button>
+          </figure>
+          <div class="resources">
+            <span><svg class="icon" aria-hidden="true"><use href="#i-paper"></use></svg>arXiv <small>Coming soon</small></span>
+            <span><svg class="icon" aria-hidden="true"><use href="#i-code"></use></svg>Code <small>Coming soon</small></span>
+            <a href="#bibtex"><svg class="icon" aria-hidden="true"><use href="#i-quote"></use></svg>Citation</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="method">
+        <div class="wrap">
+          <h2>Method Overview</h2>
+          <figure class="paper-fig" id="fig-2">
+            <div class="pipeline">
+              <div class="pipeline-viewport">
+                <div class="pipeline-map" role="group" aria-label="AgentDexter components">
+                  <img alt="The Planner and Executor communicate with the in-hand policy through a language-to-control interface. The bottom row shows a Franka FR3 arm and two example hands, Sharpa Wave and Wuji 2." height="1438" loading="lazy" src="assets/figures/figure2_pipeline_hands.png?v=4820a6ee57" width="2800"/>
+                </div>
+              </div>
+              <div class="pipeline-detail" aria-live="polite" aria-atomic="true">
+                <h3>Agentic Reasoning</h3>
+                <p>The Planner breaks the task into steps before the robot moves. To tighten a bolt, it plans to turn the tip down just after pickup. The Executor checks the camera views and robot state as it carries out each step.</p>
+              </div>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section id="results">
+        <div class="wrap">
+          <h2>Benchmark Results</h2>
+          <p class="intro">All three methods used the same reasoning model, gpt-6.3-astra, for ten trials per task. AgentDexter gained 20 percentage points over Pure AGP across the three tasks.</p>
+          <div class="results-plot">
+            <div class="chart">
+              <div class="segments metrics" role="group" aria-label="Chart metric">
+                <button aria-pressed="true" data-view="success">Success (%)</button>
+                <button aria-pressed="false" data-view="rotation">TCP Rotation (°)</button>
+                <button aria-pressed="false" data-view="tokens">Tokens (k)</button>
+              </div>
+              <div class="legend"><span>Pure AGP</span><span>w/o Planner</span><span>AgentDexter</span></div>
+              <div class="bar-chart" role="group" aria-label="Benchmark chart"></div>
+            </div>
+          </div>
+          <p class="takeaway">AgentDexter succeeded in <strong>25 of 30 trials (83.3%)</strong> using about <strong>one-sixth</strong> as many model tokens per trial as Pure AGP.</p>
+        </div>
+      </section>
+
+      <section id="ablations">
+        <div class="wrap">
+          <h2>Component Ablations</h2>
+          <article class="study" id="planner">
+            <div class="study-heading">
+              <h3>Why plan ahead?</h3>
+              <p>AgentDexter’s <strong>Planner</strong> decides in advance when to use the arm or the fingers. Without it, the robot decides step by step. Both use the same hand controller.</p>
+              <div class="segments" role="group" aria-label="Planner comparison task">
+                <button data-choice="screwdriver" data-split="3.367" aria-pressed="true">Screwdriver</button>
+                <button data-choice="bulb" data-split="3.533" aria-pressed="false">Light Bulb</button>
+                <button data-choice="hammer" data-split="3.167" aria-pressed="false">Hammer</button>
+              </div>
+            </div>
+            <div class="choice-player" data-player="planner">
+              <button class="choice-film" aria-label="Enlarge the screwdriver comparison">
+                <video muted playsinline preload="none" aria-hidden="true"></video>
+                <svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg>
+              </button>
+              <div class="sync-controls study-controls" role="group" aria-label="Planner replay">
+                <button class="play-toggle" data-action="play" aria-label="Play"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg></button>
+                <button data-action="restart" aria-label="Restart" title="Restart"><svg class="icon" aria-hidden="true"><use href="#i-restart"></use></svg></button>
+                <input type="range" min="0" max="1000" value="0" aria-label="Seek planner replay"/>
+                <span class="time"></span>
+                <button class="jump" type="button" data-action="split"><svg class="icon" aria-hidden="true"><path d="M12 21v-5c0-5-8-4-8-10V3m-3 3 3-3 3 3m5 10c0-5 8-4 8-10V3m-3 3 3-3 3 3"/></svg>Replay turn</button>
+              </div>
+              <p class="choice-caption" aria-live="polite"></p>
+            </div>
+          </article>
+          <article class="study" id="grasp">
+            <h3>How does an instruction become a target pose?</h3>
+            <p>Each outline marks a target pose. The hand succeeds if it holds the orange tool steady at that position and angle.</p>
+            <figure class="paper-fig" id="fig-4">
+              <div class="grasp-demo" role="table" aria-label="Three ways to generate a target pose for each instruction. Counts show successes in eight trials.">
+                <div class="grasp-head" role="row">
+                  <div role="columnheader"><strong>Instruction</strong></div>
+                  <div role="columnheader" data-short="From language">
+                    <strong>Pose from language</strong>
+                    <span>A language model interprets the instruction. A solver calculates the tool’s target position and angle.</span>
+                  </div>
+                  <div role="columnheader" data-short="Shift to avoid collisions">
+                    <strong>Shift to avoid collisions</strong>
+                    <span>The solver moves the target just far enough to clear the palm and fingers, keeping the tool’s angle fixed.</span>
+                  </div>
+                  <div role="columnheader" data-short="AgentDexter">
+                    <strong>Pose selected by AgentDexter</strong>
+                    <span>AgentDexter ranks nearby poses and picks the one the hand is most likely to reach and hold.</span>
+                  </div>
+                </div>
+              </div>
+              <div class="grasp-tools">
+                <button class="grasp-play"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg><span>Play replays</span></button>
+                <button class="figure-view original-figure" aria-label="Enlarge the full pose comparison"><img alt="Three tasks compare raw, geometrically optimized and reachability-filtered targets." height="1200" loading="lazy" src="assets/figures/figure2_reachability_contrast.png?v=1219b" width="2800"/><svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg>View full comparison</button>
+              </div>
+            </figure>
+          </article>
+          <article class="study" id="hold">
+            <h3>Hold success and object drops</h3>
+            <p class="trend-summary">Overall, moving the target to avoid collisions cut the drop rate from <strong>12.7%</strong> to <strong>5.6%</strong>. AgentDexter brought it down to <strong>1.1%</strong> by choosing the nearby pose the hand was most likely to hold.</p>
+            <div class="segments trend-tabs" role="group" aria-label="Interface ablation task">
+              <button aria-pressed="true" data-col="5">Overall</button>
+              <button aria-pressed="false" data-col="2">Light bulb</button>
+              <button aria-pressed="false" data-col="3">Hammer</button>
+              <button aria-pressed="false" data-col="4">Screwdriver</button>
+            </div>
+            <div class="trend-pair">
+              <div class="trend"><h4>Hold success</h4><div class="trend-plot" role="img"></div></div>
+              <div class="trend"><h4>Object drops</h4><div class="trend-plot" role="img"></div></div>
+            </div>
+            <div class="trend-note"></div>
+            <details>
+              <summary>View Table IV and trial details</summary>
+              <div class="table-wrap">
+                <p id="table-iv" class="table-cap"><strong>Table IV.</strong> Interface ablation across 128 commands and 8 paired seeds per command (1,024 rollouts per variant). Each pair gives hold success and drop rates in percent.</p>
+                <div class="table-scroll" tabindex="0" role="region" aria-labelledby="table-iv">
+                  <table aria-labelledby="table-iv" class="booktabs">
+                    <thead>
+                      <tr>
+                        <th>Interface Variant</th>
+                        <th>Geo Viol. (%)</th>
+                        <th>Bulb (328)</th>
+                        <th>Hammer (344)</th>
+                        <th>Screwdriver (352)</th>
+                        <th>Overall (1,024)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Pose from language (<em>g</em><sub>raw</sub>)</td>
+                        <td>18.8%</td>
+                        <td>76.5 / 4.9</td>
+                        <td>74.7 / 0.0*</td>
+                        <td>52.0 / 32.4</td>
+                        <td>67.5% / 12.7%</td>
+                      </tr>
+                      <tr>
+                        <td>Shift to avoid collisions (<em>g</em><sub>nom</sub>)</td>
+                        <td>0.0%</td>
+                        <td>87.2 / 2.4</td>
+                        <td>61.9 / 13.1</td>
+                        <td>83.2 / 1.1</td>
+                        <td>77.3% / 5.6%</td>
+                      </tr>
+                      <tr class="row-hi">
+                        <td><strong>AgentDexter (<em>g</em>*, Full)</strong></td>
+                        <td><strong>0.0%</strong></td>
+                        <td><strong>97.3 / 0.9</strong></td>
+                        <td><strong>81.7 / 0.3</strong></td>
+                        <td><strong>92.6 / 2.0</strong></td>
+                        <td><strong>90.4% / 1.1%</strong></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="footnote">* Of 43 raw hammer targets, 21 intersected the hand and six penetrated the palm.</p>
+              </div>
+            </details>
+          </article>
+          <article class="study" id="workspace">
+            <div class="study-heading">
+              <h3>Arm workspace</h3>
+              <div class="segments" role="group" aria-label="Workspace task">
+                <button data-area="bulb" aria-pressed="true">Light bulb</button>
+                <button data-area="screwdriver" aria-pressed="false">Screwdriver</button>
+                <button data-area="hammer" aria-pressed="false">Hammer</button>
+              </div>
+            </div>
+            <p class="area-summary" aria-live="polite">When installing the bulb, AgentDexter sweeps <strong>51.5% less area</strong> than Pure AGP on average over ten trials.</p>
+            <div class="area-view">
+              <div class="area-plots" role="group" aria-label="Top view of cumulative arm coverage. Mean area in square metres across ten trials per method."></div>
+              <div class="area-key">
+                <span class="base-key">Arm base</span>
+                <span>Trials covering each point</span><span class="heat-key">1 <i></i> 10</span>
+              </div>
+              <div class="sync-controls study-controls" role="group" aria-label="Workspace animation">
+                <button class="play-toggle" aria-label="Play"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg></button>
+                <button data-action="restart" aria-label="Restart" title="Restart"><svg class="icon" aria-hidden="true"><use href="#i-restart"></use></svg></button>
+                <label for="area-progress">Trial progress</label>
+                <input id="area-progress" type="range" min="0" max="180" value="180"/>
+                <span class="area-percent">100%</span>
+                <button class="jump" data-action="end">Show final</button>
+              </div>
+              <p class="area-error" hidden>Animation unavailable. Showing the final mean areas.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="bibtex">
+        <div class="wrap">
+          <div class="narrow">
+            <div class="citation-heading">
+              <h2>Citation</h2>
+              <button id="copyBibBtn"><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg><span aria-live="polite">Copy</span></button>
+            </div>
+            <pre id="bibtexCode">@misc{agentdexter2027,
+  title     = {AgentDexter: Bridging Agentic Reasoning and In-Hand Control for Dexterous Manipulation},
+  author    = {Junzhe Xie and Chengjie Zhang and Zeyuan Chen and Tianyu Wang and Yang Yang and Pengkun Wei and Baoxiong Jia and Siyuan Huang},
+  year      = {2027}
+}</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="lightbox" aria-labelledby="lightboxCaption">
+      <div class="lightbox-tools">
+        <p id="lightboxCaption"></p>
+        <button id="lbZoomBtn" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-zoom"></use></svg><span>1:1</span></button>
+        <button id="lbCloseBtn" aria-label="Close" title="Close (Esc)"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+      </div>
+      <div class="lightbox-stage"></div>
+    </dialog>
+  </body>
+</html>
