@@ -19,6 +19,164 @@ function configurePlayback(video, encodedSpeed = 1) {
   video.setAttribute("controlslist", "noplaybackrate");
 }
 
+// Keep the poster cheap and defer the MP4 until the clip itself is on screen.
+const inlineClips = new WeakMap();
+const posters = new IntersectionObserver(entries => {
+  for (const {target, isIntersecting} of entries) {
+    if (isIntersecting && target.dataset.poster) target.poster = target.dataset.poster;
+  }
+}, {rootMargin: "260px 0px"});
+
+function watchClip(video, onBlocked) {
+  const frame = video.parentElement;
+  const enlarge = frame.matches("button") ? frame : one(".zoom-vid-btn", frame);
+  const status = document.createElement("span");
+  status.className = "media-status";
+  status.setAttribute("role", "status");
+  frame.append(status);
+  posters.observe(video);
+  let requested = false;
+  let retries = 0;
+  let timer;
+  let failedLabel;
+  let resumeAt = 0;
+
+  function clear() {
+    clearTimeout(timer);
+    status.textContent = "";
+    if (failedLabel) {
+      enlarge.removeAttribute("data-retry");
+      enlarge.setAttribute("aria-label", failedLabel);
+      failedLabel = null;
+    }
+  }
+
+  function start() {
+    if (!requested || !video.paused || video.error) return;
+    video.play().catch(error => {
+      if (requested && error.name === "NotAllowedError") onBlocked();
+    });
+  }
+
+  function retry() {
+    if (!requested || document.hidden || lightbox.open) return;
+    if (retries >= 2) {
+      clearTimeout(timer);
+      status.textContent = "Retry";
+      failedLabel = enlarge.getAttribute("aria-label");
+      enlarge.setAttribute("data-retry", "");
+      enlarge.setAttribute("aria-label", "Retry video");
+      return;
+    }
+    retries++;
+    resumeAt = video.currentTime || resumeAt;
+    video.load();
+    start();
+    waiting();
+  }
+
+  // Some browsers can stop advancing without ever reporting "waiting".
+  // Watch the playback clock as well as network progress, only while visible.
+  function watchProgress() {
+    if (!requested || failedLabel) return;
+    clearTimeout(timer);
+    timer = setTimeout(retry, video.error ? 800 * (retries + 1) : 12000);
+  }
+
+  function waiting() {
+    if (!requested || failedLabel) return;
+    if (!status.textContent) status.textContent = "Buffering…";
+    watchProgress();
+  }
+
+  video.addEventListener("waiting", waiting);
+  video.addEventListener("error", waiting);
+  video.addEventListener("progress", () => {
+    if (status.textContent && !video.error) watchProgress();
+  });
+  video.addEventListener("playing", () => {
+    if (!requested || video.error) return;
+    clear();
+    watchProgress();
+  });
+  video.addEventListener("timeupdate", () => {
+    if (!requested || video.paused || video.seeking || video.error || video.readyState < 3) return;
+    // A seek or a spurious "playing" event alone doesn't mean frames resumed.
+    if (!video.played.length) return;
+    retries = 0;
+    if (status.textContent) clear();
+    watchProgress();
+  });
+  video.addEventListener("loadedmetadata", () => {
+    if (resumeAt) {
+      video.currentTime = resumeAt % video.duration;
+      resumeAt = 0;
+    }
+  });
+  enlarge.addEventListener("click", event => {
+    if (!failedLabel) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    clear();
+    retries = 0;
+    retry();
+  }, true);
+
+  const clip = {
+    setPlaying(shouldPlay, preview = false) {
+      // Even when paused, a newly selected task needs metadata for the slider.
+      if ((shouldPlay || preview) && !video.hasAttribute("src")) {
+        if (video.dataset.poster) video.poster = video.dataset.poster;
+        video.preload = preview ? "metadata" : "none";
+        video.src = video.dataset.src;
+      }
+      if (!shouldPlay) {
+        requested = false;
+        retries = 0;
+        clear();
+        video.pause();
+        return;
+      }
+      if (requested) return;
+      requested = true;
+      if (video.error) retry();
+      else {
+        if (video.readyState < 3) waiting();
+        else watchProgress();
+        start();
+      }
+    },
+    seek(seconds) {
+      if (video.readyState >= 1 && !video.error) {
+        resumeAt = 0;
+        if (Math.abs(video.currentTime - seconds) > .005) video.currentTime = seconds;
+      } else resumeAt = seconds;
+    },
+    reset() {
+      clip.setPlaying(false);
+      resumeAt = 0;
+      if (video.hasAttribute("src")) {
+        video.removeAttribute("src");
+        video.load();
+      }
+    }
+  };
+  inlineClips.set(video, clip);
+}
+
+// Never make a lagging stream fetch a moving target. It can run independently
+// until there's enough contiguous data to rejoin the shared timeline.
+function canAlign(video, time) {
+  if (video.readyState < 3 || video.paused || video.seeking) return false;
+  const end = Math.min(time + 1.25, video.duration - .01);
+  for (let i = 0; i < video.buffered.length; i++) {
+    if (video.buffered.start(i) <= time && video.buffered.end(i) >= end) return true;
+  }
+  return false;
+}
+
+const narrow = matchMedia("(max-width: 760px)");
+
 class VideoGroup {
   constructor(root) {
     this.root = root;
@@ -27,23 +185,36 @@ class VideoGroup {
     this.slider = one(".sync-controls input[type=range]", root);
     this.time = one(".time", root);
     this.playing = !motion.matches;
-    this.visible = false;
+    this.visible = new Set();
+    this.carouselIndex = 0;
     this.offset = 0;
     this.lastTime = 0;
     this.dragging = false;
     this.timeScale = root.dataset.player === "planner" ? 1 : trialEncodingSpeed;
     this.slider.title = this.timeScale === 1 ? "Replay time" : "Simulation time. Shorter clips loop within the longest trial.";
 
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.intersectionRatio >= .06) this.visible.add(entry.target);
+        else this.visible.delete(entry.target);
+      }
+      this.update();
+    }, {threshold: .06});
+
     for (const video of this.videos) {
       configurePlayback(video, trialEncodingSpeed);
       video.loop = true;
+      watchClip(video, () => {
+        if (this.active.every(v => v.paused)) {
+          this.playing = false;
+          this.update();
+        }
+      });
+      observer.observe(video);
       video.addEventListener("loadedmetadata", () => this.setClock());
+      video.addEventListener("error", () => this.setClock());
       video.addEventListener("timeupdate", () => {
         if (video === this.leader && !this.dragging) this.tick();
-      });
-      video.addEventListener("error", () => {
-        video.controls = true;
-        this.setClock();
       });
     }
     this.toggle.onclick = () => {
@@ -60,17 +231,21 @@ class VideoGroup {
       this.dragging = true;
       this.update();
     };
-    this.slider.oninput = () => this.seek(Number(this.slider.value) / 1000);
+    // Preview while dragging, then seek once on release. Keyboard input is immediate.
+    this.slider.oninput = () => {
+      const fraction = Number(this.slider.value) / 1000;
+      if (this.dragging) this.display(fraction);
+      else this.seek(fraction);
+    };
     this.slider.onlostpointercapture = () => {
       this.dragging = false;
+      this.seek(Number(this.slider.value) / 1000);
       this.update();
     };
-    this.setClock();
     this.update();
   }
 
   setClock() {
-    this.active = this.videos.filter(v => !v.closest("[hidden]"));
     const loaded = this.active.filter(v => v.duration > 0 && !v.error);
     const previous = this.leader;
     this.leader = loaded.reduce((a, b) => a && a.duration >= b.duration ? a : b, null);
@@ -79,80 +254,81 @@ class VideoGroup {
       this.offset = 0;
     }
     this.slider.disabled = !this.leader;
-    this.tick();
+    if (!this.dragging) {
+      if (this.leader) this.tick();
+      else this.display(0);
+    }
   }
 
-  // Use one media clock, so a slower render or background tab can't advance the UI.
+  display(fraction) {
+    this.slider.value = Math.round(fraction * 1000);
+    this.slider.style.setProperty("--fill", fraction * 100 + "%");
+    const duration = (this.leader?.duration || 0) * this.timeScale;
+    const label = clock(fraction * duration) + " / " + clock(duration);
+    this.time.textContent = label;
+    this.slider.setAttribute("aria-valuetext", label);
+  }
+
   tick() {
     if (!this.leader) return;
     const {currentTime, duration} = this.leader;
     // A natural wrap of the longest trial must not cut a shorter trial in half.
     if (this.lastTime > duration * .75 && currentTime < duration * .25) this.offset += duration;
     this.lastTime = currentTime;
-    const fraction = currentTime / duration;
-    this.slider.value = Math.round(fraction * 1000);
-    this.slider.style.setProperty("--fill", fraction * 100 + "%");
-    const label = clock(currentTime * this.timeScale) + " / " + clock(duration * this.timeScale);
-    this.time.textContent = label;
-    this.slider.setAttribute("aria-valuetext", label);
-    if (this.leader.paused || this.leader.seeking) return;
+    this.display(currentTime / duration);
+    if (this.leader.paused || this.leader.seeking || this.leader.readyState < 3) return;
     for (const v of this.active) {
-      if (v === this.leader || !v.duration || v.seeking || v.paused) continue;
+      if (v === this.leader || !v.duration) continue;
       const expected = (this.offset + currentTime) % v.duration;
-      if (Math.abs(v.currentTime - expected) > .15) v.currentTime = expected;
+      const drift = Math.abs(v.currentTime - expected);
+      if (Math.min(drift, v.duration - drift) > .18 && canAlign(v, expected)) {
+        v.currentTime = expected;
+      }
     }
   }
 
   seek(fraction) {
-    if (!this.leader) return;
-    const duration = this.leader.duration;
-    const t = fraction * duration;
-    const atEnd = fraction === 1;
+    const duration = this.leader?.duration || 0;
     this.offset = 0;
     this.lastTime = 0;
+    const t = fraction * duration;
     for (const v of this.active) {
-      if (!v.duration) continue;
-      v.currentTime = atEnd && v.duration === duration ? v.duration - .01 : t % v.duration;
+      const target = v.duration ? t % v.duration : t;
+      inlineClips.get(v).seek(fraction === 1 && v.duration === duration ? Math.max(0, duration - .01) : target);
     }
-    this.tick();
+    this.display(fraction);
   }
 
   update() {
-    const canPlay = this.visible && this.playing && !this.dragging && !lightbox.open && !document.hidden;
-    const action = this.playing ? "pause" : "play";
-    this.toggle.dataset.action = action;
+    const foreground = !lightbox.open && !document.hidden;
+    const canPlay = this.playing && !this.dragging;
+    const carousel = narrow.matches && this.root.dataset.player === "teaser";
+    const panel = this.videos.filter((v, i) => !v.closest("[hidden]") && (!carousel || i === this.carouselIndex));
+    const visible = panel.filter(v => this.visible.has(v));
+    // Keep the controls usable just below a row that has scrolled out of view.
+    this.active = visible.length ? visible : panel;
+    this.toggle.dataset.action = this.playing ? "pause" : "play";
     this.toggle.title = this.playing ? "Pause" : "Play";
     this.toggle.setAttribute("aria-label", this.toggle.title);
-    one("use", this.toggle).setAttribute("href", "#i-" + action);
+    one("use", this.toggle).setAttribute("href", "#i-" + this.toggle.dataset.action);
     for (const v of this.videos) {
-      if (!canPlay || !this.active.includes(v)) {
-        v.pause();
-        continue;
-      }
-      if (v.error) v.load();
-      if (v.paused) v.play().catch(error => {
-        if (error.name === "NotAllowedError" && this.playing) {
-          this.playing = false;
-          this.update();
-        }
-      });
+      const shown = foreground && visible.includes(v);
+      inlineClips.get(v).setPlaying(shown && canPlay, shown && !this.playing);
     }
+    this.setClock();
   }
 }
 
 const theater = one("#comparisons");
 const players = all("[data-player]").map(el => new VideoGroup(el));
 const refreshPlayers = () => players.forEach(player => player.update());
-const observer = new IntersectionObserver(entries => {
-  for (const entry of entries) {
-    const player = players.find(item => item.root === entry.target);
-    player.visible = player.root.dataset.player === "planner" ? entry.intersectionRatio >= .5 : entry.isIntersecting;
-    player.update();
-  }
-}, {threshold: [0, .5]});
-players.forEach(player => observer.observe(player.root));
 document.addEventListener("visibilitychange", refreshPlayers);
 window.addEventListener("pageshow", refreshPlayers);
+narrow.addEventListener("change", refreshPlayers);
+motion.addEventListener("change", () => {
+  for (const player of players) player.playing = !motion.matches;
+  refreshPlayers();
+});
 
 const taskTabs = all(".task-tabs button");
 const comparison = players.find(player => player.root.dataset.player === "comparisons");
@@ -192,15 +368,25 @@ for (const video of teaser.videos) {
 }
 
 const reelTabs = all(".hero-tabs button");
+function selectReel(index) {
+  if (index === teaser.carouselIndex || !reelTabs[index]) return;
+  teaser.carouselIndex = index;
+  reelTabs.forEach((tab, i) => tab.setAttribute("aria-pressed", i === index));
+  teaser.update();
+  teaser.seek(0);
+}
+let reelTimer;
 reelTabs.forEach((button, i) => {
   button.onclick = () => {
-    if (button.getAttribute("aria-pressed") !== "true") teaser.seek(0);
+    clearTimeout(reelTimer);
+    selectReel(i);
     reel.scrollTo({left: i * reel.clientWidth, behavior: motion.matches ? "instant" : "smooth"});
   };
 });
 reel.addEventListener("scroll", () => {
-  const current = Math.round(reel.scrollLeft / reel.clientWidth);
-  reelTabs.forEach((tab, i) => tab.setAttribute("aria-pressed", i === current));
+  clearTimeout(reelTimer);
+  // Don't fetch a middle slide just because a swipe passes through it.
+  reelTimer = setTimeout(() => selectReel(Math.round(reel.scrollLeft / reel.clientWidth)), 100);
 }, {passive: true});
 
 function showTask(tab) {
@@ -213,9 +399,13 @@ function showTask(tab) {
     panel.hidden = !visible;
     panel.classList.toggle("active", visible);
   });
-  comparison.setClock();
-  comparison.seek(0);
   comparison.update();
+  comparison.seek(0);
+  for (const v of comparison.videos) {
+    if (v.closest("[hidden]") && v.networkState === HTMLMediaElement.NETWORK_LOADING) {
+      inlineClips.get(v).reset();
+    }
+  }
 }
 taskTabs.forEach((tab, index) => {
   tab.onclick = () => showTask(tab);
@@ -367,8 +557,8 @@ all(".zoom-vid-btn, .detail-btn").forEach(button => {
     const detail = button.dataset.clip;
     const video = document.createElement("video");
     video.controls = video.muted = video.playsInline = video.loop = true;
-    video.poster = detail ? "assets/posters/screw_run05_closeup.webp" : source.poster;
-    video.src = detail || source.src;
+    video.poster = detail ? "assets/posters/screw_run05_closeup.webp" : source.poster || source.dataset.poster;
+    video.src = detail || source.dataset.src;
     const label = detail ? "AgentDexter · Final tightening" : source.getAttribute("aria-label");
     const goals = !detail && one(".agent-goal", button.parentElement);
     if (goals) video.currentTime = source.currentTime;
@@ -519,12 +709,13 @@ function loadChoice(tab, position = 0) {
   const task = tab.dataset.choice;
   choiceCaption.textContent = choiceCaptions[task];
   const [src, poster] = choiceSources[task][Number(stacked.matches)];
+  const clip = inlineClips.get(choiceVideo);
+  clip.reset();
   choiceButton.setAttribute("aria-label", "Enlarge the " + tab.textContent.toLowerCase() + " comparison of wrist and finger motion after pickup");
-  choiceVideo.poster = poster;
-  choiceVideo.src = src;
-  choiceVideo.load();
-  if (position) choiceVideo.currentTime = position;
-  choicePlayer.setClock();
+  choiceVideo.dataset.poster = poster;
+  choiceVideo.dataset.src = src;
+  if (choiceVideo.hasAttribute("poster") || choicePlayer.visible.size) choiceVideo.poster = poster;
+  clip.seek(position);
   choicePlayer.update();
 }
 choiceTabs.forEach(button => {
@@ -534,21 +725,18 @@ choiceTabs.forEach(button => {
 });
 stacked.addEventListener("change", () => loadChoice(currentChoice, choiceVideo.currentTime));
 one('[data-action="split"]').onclick = () => {
-  choiceVideo.currentTime = Number(currentChoice.dataset.split) - .3;
+  inlineClips.get(choiceVideo).seek(Number(currentChoice.dataset.split) - .3);
   choicePlayer.playing = true;
   choicePlayer.update();
 };
 choiceButton.onclick = () => {
   const enlarged = choiceVideo.cloneNode();
+  enlarged.src = choiceVideo.dataset.src;
   enlarged.removeAttribute("aria-hidden");
   enlarged.muted = enlarged.controls = true;
   enlarged.currentTime = choiceVideo.currentTime;
   showMedia(enlarged, currentChoice.textContent + " · AgentDexter without and with the Planner", trialEncodingSpeed);
 };
-motion.addEventListener("change", () => {
-  choicePlayer.playing = !motion.matches;
-  choicePlayer.update();
-});
 loadChoice(currentChoice);
 
 // Figure 4. One encoded row keeps all three methods on the same replay timeline.
@@ -565,7 +753,7 @@ const examples = [
 ];
 const playGrasp = one(".grasp-play");
 let graspPlaying = !motion.matches;
-let graspInView = false;
+const graspInView = new Set();
 
 const graspClips = examples.map(({name, command, scores, drops, poster, src}) => {
   const line = document.createElement("div");
@@ -576,7 +764,7 @@ const graspClips = examples.map(({name, command, scores, drops, poster, src}) =>
     <div class="grasp-start" role="rowheader"><strong>${name}</strong><span>“${command}”</span></div>
     <div class="mobile-methods" aria-hidden="true">${variants.map(label => `<span>${label}</span>`).join("")}</div>
     <button type="button" class="grasp-replay" aria-label="Watch ${name.toLowerCase()} comparison at full size">
-      <video width="1344" height="336" muted loop playsinline preload="none" poster="${poster}" src="${src}" aria-hidden="true"></video>
+      <video width="1344" height="336" muted loop playsinline preload="none" data-poster="${poster}" data-src="${src}" aria-hidden="true"></video>
     </button>
     ${scores.map((value, i) => `<div class="grasp-cell" role="cell">
       <strong class="outcome ${i === 2 ? "success" : i === 1 && drops ? "dropped" : "failed"}">${outcomes[i]}</strong>
@@ -585,8 +773,13 @@ const graspClips = examples.map(({name, command, scores, drops, poster, src}) =>
   grasp.append(line);
   const clip = one("video", line);
   configurePlayback(clip);
+  watchClip(clip, () => {
+    graspPlaying = false;
+    scheduleGrasp();
+  });
   one(".grasp-replay", line).onclick = () => {
     const enlarged = clip.cloneNode();
+    enlarged.src = clip.dataset.src;
     enlarged.removeAttribute("aria-hidden");
     enlarged.controls = enlarged.muted = true;
     enlarged.currentTime = clip.currentTime;
@@ -625,26 +818,26 @@ const graspClips = examples.map(({name, command, scores, drops, poster, src}) =>
 });
 
 function scheduleGrasp() {
-  const active = graspPlaying && graspInView && !document.hidden && !lightbox.open;
+  const active = graspPlaying && !document.hidden && !lightbox.open;
   one("use", playGrasp).setAttribute("href", graspPlaying ? "#i-pause" : "#i-play");
   one("span", playGrasp).textContent = graspPlaying ? "Pause replays" : "Play replays";
   for (const clip of graspClips) {
-    if (!active) clip.pause();
-    else if (clip.paused) clip.play().catch(error => {
-      if (error.name !== "NotAllowedError" || !graspPlaying) return;
-      graspPlaying = false;
-      scheduleGrasp();
-    });
+    inlineClips.get(clip).setPlaying(active && graspInView.has(clip));
   }
 }
 playGrasp.onclick = () => {
   graspPlaying = !graspPlaying;
   scheduleGrasp();
 };
-new IntersectionObserver(([entry]) => {
-  graspInView = entry.isIntersecting;
+const graspObserver = new IntersectionObserver(entries => {
+  for (const {target, isIntersecting} of entries) {
+    if (isIntersecting) graspInView.add(target);
+    else graspInView.delete(target);
+  }
   scheduleGrasp();
-}).observe(grasp);
+});
+graspClips.forEach(clip => graspObserver.observe(clip));
+
 document.addEventListener("visibilitychange", scheduleGrasp);
 lightbox.addEventListener("close", scheduleGrasp);
 motion.addEventListener("change", () => {

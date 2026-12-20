@@ -23,8 +23,8 @@
     <link rel="icon" type="image/svg+xml" href="assets/mark.svg" />
     <link rel="preload" href="assets/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="styles.css?v=stage26" />
-    <script defer src="app.js?v=stage28"></script>
+    <link rel="stylesheet" href="styles.css?v=stage29" />
+    <script defer src="app.js?v=stage29"></script>
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="symbols">
@@ -69,7 +69,7 @@
           <div class="video-grid">
             <article class="vid-card">
               <div class="vid-frame">
-                <video src="assets/videos/hammer_agentdex.mp4?v=1219b" poster="assets/posters/hammer_agentdex.webp" muted playsinline preload="metadata" data-sync="teaser" data-run="01" aria-describedby="goal-hammer" aria-label="Hammering · AgentDexter · Success"></video>
+                <video data-src="assets/videos/hammer_agentdex.mp4?v=1219b" poster="assets/posters/hammer_agentdex.webp" muted playsinline preload="none" data-sync="teaser" data-run="01" aria-describedby="goal-hammer" aria-label="Hammering · AgentDexter · Success"></video>
                 <span class="agent-goal" id="goal-hammer">
                   <span class="goal-label"><svg role="img" aria-label="GPT"><use href="#i-gpt"></use></svg>:</span>
                   <span data-step="0">Grip and lift the hammer.</span>
@@ -83,7 +83,7 @@
             </article>
             <article class="vid-card">
               <div class="vid-frame">
-                <video src="assets/videos/bulb_agentdex.mp4?v=1219b" poster="assets/posters/bulb_agentdex.webp" muted playsinline preload="metadata" data-sync="teaser" data-run="01" aria-describedby="goal-bulb" aria-label="Light Bulb · AgentDexter · Success"></video>
+                <video data-src="assets/videos/bulb_agentdex.mp4?v=1219b" poster="assets/posters/bulb_agentdex.webp" muted playsinline preload="none" data-sync="teaser" data-run="01" aria-describedby="goal-bulb" aria-label="Light Bulb · AgentDexter · Success"></video>
                 <span class="agent-goal" id="goal-bulb">
                   <span class="goal-label"><svg role="img" aria-label="GPT"><use href="#i-gpt"></use></svg>:</span>
                   <span data-step="0">Grip and lift the bulb.</span>
@@ -98,7 +98,7 @@
             </article>
             <article class="vid-card">
               <div class="vid-frame">
-                <video src="assets/videos/screw_agentdex.mp4?v=1219c" poster="assets/posters/screw_agentdex.webp" muted playsinline preload="metadata" data-sync="teaser" data-run="05" aria-describedby="goal-screw" aria-label="Screwdriver · AgentDexter · Success"></video>
+                <video data-src="assets/videos/screw_agentdex.mp4?v=1219c" poster="assets/posters/screw_agentdex.webp" muted playsinline preload="none" data-sync="teaser" data-run="05" aria-describedby="goal-screw" aria-label="Screwdriver · AgentDexter · Success"></video>
                 <span class="agent-goal" id="goal-screw">
                   <span class="goal-label"><svg role="img" aria-label="GPT"><use href="#i-gpt"></use></svg>:</span>
                   <span data-step="0">Grip and lift the screwdriver.</span>
@@ -161,21 +161,21 @@
               <article class="vid-card" data-method="pure">
                 <div class="vid-meta"><h3>Pure AGP</h3><span class="count" title="Successful trials out of ten">0/10</span></div>
                 <div class="vid-frame">
-                  <video src="assets/videos/screw_pure_agp.mp4?v=1219b" poster="assets/posters/screw_pure_agp.webp" muted playsinline preload="metadata" data-sync="panel-screwdriver" data-run="10" aria-label="Screwdriver · Pure AGP · Timeout"></video>
+                  <video data-src="assets/videos/screw_pure_agp.mp4?v=1219b" data-poster="assets/posters/screw_pure_agp.webp" muted playsinline preload="none" data-sync="panel-screwdriver" data-run="10" aria-label="Screwdriver · Pure AGP · Timeout"></video>
                   <button class="zoom-vid-btn" aria-label="Enlarge Screwdriver · Pure AGP · Timeout"><svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg></button>
                 </div>
               </article>
               <article class="vid-card" data-method="planner">
                 <div class="vid-meta"><h3>AgentDexter <a href="#planner" title="See how planning arm and finger movements in advance changes the task">w/o Planner</a></h3><span class="count" title="Successful trials out of ten">0/10</span></div>
                 <div class="vid-frame">
-                  <video src="assets/videos/screw_no_planner_run01.mp4" poster="assets/posters/screw_no_planner_run01.webp" muted playsinline preload="metadata" data-sync="panel-screwdriver" data-run="01" aria-label="Screwdriver · AgentDexter w/o Planner · Timeout"></video>
+                  <video data-src="assets/videos/screw_no_planner_run01.mp4" data-poster="assets/posters/screw_no_planner_run01.webp" muted playsinline preload="none" data-sync="panel-screwdriver" data-run="01" aria-label="Screwdriver · AgentDexter w/o Planner · Timeout"></video>
                   <button class="zoom-vid-btn" aria-label="Enlarge Screwdriver · AgentDexter w/o Planner · Timeout"><svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg></button>
                 </div>
               </article>
               <article class="vid-card" data-method="ours">
                 <div class="vid-meta"><h3>AgentDexter</h3><span class="count" title="Successful trials out of ten">5/10</span></div>
                 <div class="vid-frame">
-                  <video src="assets/videos/screw_agentdex.mp4?v=1219c" poster="assets/posters/screw_agentdex.webp" muted playsinline preload="metadata" data-sync="panel-screwdriver" data-run="05" aria-label="Screwdriver · AgentDexter · Success"></video>
+                  <video data-src="assets/videos/screw_agentdex.mp4?v=1219c" data-poster="assets/posters/screw_agentdex.webp" muted playsinline preload="none" data-sync="panel-screwdriver" data-run="05" aria-label="Screwdriver · AgentDexter · Success"></video>
                   <button class="zoom-vid-btn" aria-label="Enlarge Screwdriver · AgentDexter · Success"><svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg></button>
                   <button class="detail-btn" data-clip="assets/videos/screw_run05_closeup.mp4?v=1219c" aria-label="Watch screwdriver close-up"><svg class="icon" aria-hidden="true"><use href="#i-zoom"></use></svg>Close-up</button>
                 </div>
@@ -187,21 +187,21 @@
               <article class="vid-card" data-method="pure">
                 <div class="vid-meta"><h3>Pure AGP</h3><span class="count" title="Successful trials out of ten">10/10</span></div>
                 <div class="vid-frame">
-                  <video src="assets/videos/bulb_pure_agp.mp4?v=1219b" poster="assets/posters/bulb_pure_agp.webp" muted playsinline preload="metadata" data-sync="panel-bulb" data-run="02" aria-label="Light Bulb · Pure AGP · Success"></video>
+                  <video data-src="assets/videos/bulb_pure_agp.mp4?v=1219b" data-poster="assets/posters/bulb_pure_agp.webp" muted playsinline preload="none" data-sync="panel-bulb" data-run="02" aria-label="Light Bulb · Pure AGP · Success"></video>
                   <button class="zoom-vid-btn" aria-label="Enlarge Light Bulb · Pure AGP · Success"><svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg></button>
                 </div>
               </article>
               <article class="vid-card" data-method="planner">
                 <div class="vid-meta"><h3>AgentDexter <a href="#planner" title="See how planning arm and finger movements in advance changes the task">w/o Planner</a></h3><span class="count" title="Successful trials out of ten">10/10</span></div>
                 <div class="vid-frame">
-                  <video src="assets/videos/bulb_no_planner.mp4?v=1219b" poster="assets/posters/bulb_no_planner.webp" muted playsinline preload="metadata" data-sync="panel-bulb" data-run="10" aria-label="Light Bulb · AgentDexter w/o Planner · Success"></video>
+                  <video data-src="assets/videos/bulb_no_planner.mp4?v=1219b" data-poster="assets/posters/bulb_no_planner.webp" muted playsinline preload="none" data-sync="panel-bulb" data-run="10" aria-label="Light Bulb · AgentDexter w/o Planner · Success"></video>
                   <button class="zoom-vid-btn" aria-label="Enlarge Light Bulb · AgentDexter w/o Planner · Success"><svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg></button>
                 </div>
               </article>
               <article class="vid-card" data-method="ours">
                 <div class="vid-meta"><h3>AgentDexter</h3><span class="count" title="Successful trials out of ten">10/10</span></div>
                 <div class="vid-frame">
-                  <video src="assets/videos/bulb_agentdex.mp4?v=1219b" poster="assets/posters/bulb_agentdex.webp" muted playsinline preload="metadata" data-sync="panel-bulb" data-run="01" aria-label="Light Bulb · AgentDexter · Success"></video>
+                  <video data-src="assets/videos/bulb_agentdex.mp4?v=1219b" data-poster="assets/posters/bulb_agentdex.webp" muted playsinline preload="none" data-sync="panel-bulb" data-run="01" aria-label="Light Bulb · AgentDexter · Success"></video>
                   <button class="zoom-vid-btn" aria-label="Enlarge Light Bulb · AgentDexter · Success"><svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg></button>
                 </div>
               </article>
@@ -212,21 +212,21 @@
               <article class="vid-card" data-method="pure">
                 <div class="vid-meta"><h3>Pure AGP</h3><span class="count" title="Successful trials out of ten">9/10</span></div>
                 <div class="vid-frame">
-                  <video src="assets/videos/hammer_pure_agp.mp4?v=1219b" poster="assets/posters/hammer_pure_agp.webp" muted playsinline preload="metadata" data-sync="panel-hammer" data-run="01" aria-label="Hammering · Pure AGP · Success"></video>
+                  <video data-src="assets/videos/hammer_pure_agp.mp4?v=1219b" data-poster="assets/posters/hammer_pure_agp.webp" muted playsinline preload="none" data-sync="panel-hammer" data-run="01" aria-label="Hammering · Pure AGP · Success"></video>
                   <button class="zoom-vid-btn" aria-label="Enlarge Hammering · Pure AGP · Success"><svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg></button>
                 </div>
               </article>
               <article class="vid-card" data-method="planner">
                 <div class="vid-meta"><h3>AgentDexter <a href="#planner" title="See how planning arm and finger movements in advance changes the task">w/o Planner</a></h3><span class="count" title="Successful trials out of ten">10/10</span></div>
                 <div class="vid-frame">
-                  <video src="assets/videos/hammer_no_planner.mp4?v=1219b" poster="assets/posters/hammer_no_planner.webp" muted playsinline preload="metadata" data-sync="panel-hammer" data-run="01" aria-label="Hammering · AgentDexter w/o Planner · Success"></video>
+                  <video data-src="assets/videos/hammer_no_planner.mp4?v=1219b" data-poster="assets/posters/hammer_no_planner.webp" muted playsinline preload="none" data-sync="panel-hammer" data-run="01" aria-label="Hammering · AgentDexter w/o Planner · Success"></video>
                   <button class="zoom-vid-btn" aria-label="Enlarge Hammering · AgentDexter w/o Planner · Success"><svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg></button>
                 </div>
               </article>
               <article class="vid-card" data-method="ours">
                 <div class="vid-meta"><h3>AgentDexter</h3><span class="count" title="Successful trials out of ten">10/10</span></div>
                 <div class="vid-frame">
-                  <video src="assets/videos/hammer_agentdex.mp4?v=1219b" poster="assets/posters/hammer_agentdex.webp" muted playsinline preload="metadata" data-sync="panel-hammer" data-run="01" aria-label="Hammering · AgentDexter · Success"></video>
+                  <video data-src="assets/videos/hammer_agentdex.mp4?v=1219b" data-poster="assets/posters/hammer_agentdex.webp" muted playsinline preload="none" data-sync="panel-hammer" data-run="01" aria-label="Hammering · AgentDexter · Success"></video>
                   <button class="zoom-vid-btn" aria-label="Enlarge Hammering · AgentDexter · Success"><svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg></button>
                 </div>
               </article>
