@@ -160,14 +160,13 @@ sup { font-size: .73em; color: var(--mint); line-height: 0; }
 .detail-btn .icon { width: 15px; height: 15px; }
 .detail-btn:hover, .zoom-vid-btn:hover .icon { background: #ffffff14; color: var(--mint); }
 
-/* Delayed so a normal first frame never flashes a loading indicator. */
+/* Only show a control if automatic recovery fails. */
 .media-status {
   position: absolute; inset: 50% auto auto 50%; transform: translate(-50%,-50%);
   border-radius: 99px; padding: 5px 12px; z-index: 4; pointer-events: none;
   font: 500 12px/1.5 Inter, sans-serif; color: white; background: #0b0f14bf;
-  opacity: 1; transition: opacity .18s ease .55s;
 }
-.media-status:empty { opacity: 0; transition: none; }
+.media-status:empty { display: none; }
 button[data-retry] { cursor: pointer; }
 
 /* Shared transport */

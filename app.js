@@ -47,6 +47,7 @@ function watchClip(video, onBlocked) {
   frame.append(status);
   posters.observe(video);
   let requested = false;
+  let waitingForData = false;
   let retries = 0;
   let timer;
   let failedLabel;
@@ -54,6 +55,7 @@ function watchClip(video, onBlocked) {
 
   function clear() {
     clearTimeout(timer);
+    waitingForData = false;
     status.textContent = "";
     if (failedLabel) {
       enlarge.removeAttribute("data-retry");
@@ -98,14 +100,14 @@ function watchClip(video, onBlocked) {
 
   function waiting() {
     if (!requested || failedLabel) return;
-    if (!status.textContent) status.textContent = "Buffering…";
+    waitingForData = true;
     watchProgress();
   }
 
   video.addEventListener("waiting", waiting);
   video.addEventListener("error", waiting);
   video.addEventListener("progress", () => {
-    if (status.textContent && !video.error) watchProgress();
+    if (waitingForData && !video.error) watchProgress();
   });
   video.addEventListener("playing", () => {
     if (!requested || video.error) return;
@@ -117,7 +119,7 @@ function watchClip(video, onBlocked) {
     // A seek or a spurious "playing" event alone doesn't mean frames resumed.
     if (!video.played.length) return;
     retries = 0;
-    if (status.textContent) clear();
+    if (waitingForData || failedLabel) clear();
     watchProgress();
   });
   video.addEventListener("loadedmetadata", () => {
