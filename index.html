@@ -23,8 +23,8 @@
     <link rel="icon" type="image/svg+xml" href="assets/mark.svg" />
     <link rel="preload" href="assets/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="styles.css?v=stage35" />
-    <script defer src="app.js?v=stage35"></script>
+    <link rel="stylesheet" href="styles.css?v=stage36" />
+    <script defer src="app.js?v=stage36"></script>
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="symbols">
@@ -128,21 +128,21 @@
           <h2 id="highlights" class="kpi-heading">
             <span>Higher success.</span> <span>Fewer tokens.</span> <a href="#workspace">A smaller workspace footprint.</a>
           </h2>
-          <div class="kpis" role="group" aria-label="AgentDexter compared with Pure AGP">
+          <div class="kpis" role="group" aria-label="Overall results and bulb rotation. Changes compare AgentDexter with Pure AGP.">
             <div>
               <span>Overall success</span>
-              <strong title="20 percentage points">+<span data-count>20</span> <small>pts</small></strong>
-              <dl><dt>Pure AGP</dt><dd>63.3%</dd><dt>AgentDexter</dt><dd>83.3%</dd></dl>
+              <strong title="20 percentage points above Pure AGP">+<span data-count>20</span> <small>pts</small></strong>
+              <dl><dt>HexaShell</dt><dd>50.0%</dd><dt>Pure AGP</dt><dd>63.3%</dd><dt>AgentDexter</dt><dd>83.3%</dd></dl>
             </div>
             <div>
               <span>Tokens per trial</span>
-              <strong>−<span data-count>84</span>%</strong>
-              <dl><dt>Pure AGP</dt><dd>5,497k</dd><dt>AgentDexter</dt><dd>879k</dd></dl>
+              <strong title="84% fewer tokens than Pure AGP">−<span data-count>84</span>%</strong>
+              <dl><dt>HexaShell</dt><dd>1,730k</dd><dt>Pure AGP</dt><dd>5,497k</dd><dt>AgentDexter</dt><dd>879k</dd></dl>
             </div>
             <div>
               <span>Bulb TCP rotation</span>
-              <strong>−<span data-count>82.8</span>%</strong>
-              <dl><dt>Pure AGP</dt><dd>1,016.2°</dd><dt>AgentDexter</dt><dd>174.6°</dd></dl>
+              <strong title="82.8% less TCP rotation than Pure AGP">−<span data-count>82.8</span>%</strong>
+              <dl><dt>HexaShell</dt><dd>1,872.8°</dd><dt>Pure AGP</dt><dd>1,016.2°</dd><dt>AgentDexter</dt><dd>174.6°</dd></dl>
             </div>
           </div>
         </div>
@@ -158,6 +158,13 @@
           </div>
           <div class="task-panel active" role="tabpanel" aria-label="Screwdriver" id="panel-screwdriver">
             <div class="video-grid">
+              <article class="vid-card" data-method="hexa">
+                <div class="vid-meta"><h3 title="HexaShell (DexJoCo-X)">HexaShell</h3><span class="count" title="Successful trials out of ten">0/10</span></div>
+                <div class="vid-frame">
+                  <video data-src="assets/videos/screw_hexashell.mp4?v=1221" data-poster="assets/posters/screw_hexashell.webp" muted playsinline preload="none" data-sync="panel-screwdriver" data-run="05" aria-label="Screwdriver · HexaShell (DexJoCo-X) · Timeout"></video>
+                  <button class="zoom-vid-btn" aria-label="Enlarge Screwdriver · HexaShell (DexJoCo-X) · Timeout"><svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg></button>
+                </div>
+              </article>
               <article class="vid-card" data-method="pure">
                 <div class="vid-meta"><h3>Pure AGP</h3><span class="count" title="Successful trials out of ten">0/10</span></div>
                 <div class="vid-frame">
@@ -177,6 +184,13 @@
           </div>
           <div class="task-panel" role="tabpanel" aria-label="Light Bulb" id="panel-bulb" hidden>
             <div class="video-grid">
+              <article class="vid-card" data-method="hexa">
+                <div class="vid-meta"><h3 title="HexaShell (DexJoCo-X)">HexaShell</h3><span class="count" title="Successful trials out of ten">5/10</span></div>
+                <div class="vid-frame">
+                  <video data-src="assets/videos/bulb_hexashell.mp4?v=1221" data-poster="assets/posters/bulb_hexashell.webp" muted playsinline preload="none" data-sync="panel-bulb" data-run="02" aria-label="Light Bulb · HexaShell (DexJoCo-X) · Timeout"></video>
+                  <button class="zoom-vid-btn" aria-label="Enlarge Light Bulb · HexaShell (DexJoCo-X) · Timeout"><svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg></button>
+                </div>
+              </article>
               <article class="vid-card" data-method="pure">
                 <div class="vid-meta"><h3>Pure AGP</h3><span class="count" title="Successful trials out of ten">10/10</span></div>
                 <div class="vid-frame">
@@ -195,6 +209,13 @@
           </div>
           <div class="task-panel" role="tabpanel" aria-label="Hammer" id="panel-hammer" hidden>
             <div class="video-grid">
+              <article class="vid-card" data-method="hexa">
+                <div class="vid-meta"><h3 title="HexaShell (DexJoCo-X)">HexaShell</h3><span class="count" title="Successful trials out of ten">10/10</span></div>
+                <div class="vid-frame">
+                  <video data-src="assets/videos/hammer_hexashell.mp4?v=1221" data-poster="assets/posters/hammer_hexashell.webp" muted playsinline preload="none" data-sync="panel-hammer" data-run="01" aria-label="Hammering · HexaShell (DexJoCo-X) · Success"></video>
+                  <button class="zoom-vid-btn" aria-label="Enlarge Hammering · HexaShell (DexJoCo-X) · Success"><svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg></button>
+                </div>
+              </article>
               <article class="vid-card" data-method="pure">
                 <div class="vid-meta"><h3>Pure AGP</h3><span class="count" title="Successful trials out of ten">9/10</span></div>
                 <div class="vid-frame">
@@ -281,7 +302,7 @@
                 <button aria-pressed="false" data-view="rotation">TCP Rotation (°)</button>
                 <button aria-pressed="false" data-view="tokens">Tokens (k)</button>
               </div>
-              <div class="legend"><span>HexaShell</span><span>Pure AGP</span><span>w/o Planner</span><span>AgentDexter</span></div>
+              <div class="legend"><span>HexaShell</span><span>Pure AGP</span><span>AgentDexter without Planner</span><span>AgentDexter</span></div>
               <div class="bar-chart" role="group" aria-label="Benchmark chart"></div>
             </div>
           </div>

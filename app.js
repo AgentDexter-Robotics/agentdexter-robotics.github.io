@@ -28,7 +28,7 @@ function attachInline(video, preload) {
   if (video.hasAttribute("src") || !video.dataset.src) return;
   if (video.dataset.poster) video.poster = video.dataset.poster;
   video.preload = preload;
-  video.src = "assets/inline/" + video.dataset.src.split("/").pop().split("?")[0];
+  video.src = "assets/inline/" + video.dataset.src.split("/").pop();
 }
 
 const inlineClips = new WeakMap();
@@ -695,16 +695,16 @@ const choiceTabs = all("[data-choice]");
 const stacked = matchMedia("(max-width: 650px) and (orientation: portrait)");
 const choiceSources = {
   screwdriver: [
-    ["assets/videos/choice-screwdriver-motion.mp4", "assets/posters/choice-screwdriver-motion.webp"],
-    ["assets/videos/choice-screwdriver-motion-mobile.mp4", "assets/posters/choice-screwdriver-motion-mobile.webp"]
+    ["assets/videos/choice-screwdriver-motion.mp4?v=stage36", "assets/posters/choice-screwdriver-motion.webp"],
+    ["assets/videos/choice-screwdriver-motion-mobile.mp4?v=stage36", "assets/posters/choice-screwdriver-motion-mobile.webp"]
   ],
   bulb: [
-    ["assets/videos/choice-bulb-motion.mp4", "assets/posters/choice-bulb-motion.webp"],
-    ["assets/videos/choice-bulb-motion-mobile.mp4", "assets/posters/choice-bulb-motion-mobile.webp"]
+    ["assets/videos/choice-bulb-motion.mp4?v=stage36", "assets/posters/choice-bulb-motion.webp"],
+    ["assets/videos/choice-bulb-motion-mobile.mp4?v=stage36", "assets/posters/choice-bulb-motion-mobile.webp"]
   ],
   hammer: [
-    ["assets/videos/choice-hammer-motion.mp4", "assets/posters/choice-hammer-motion.webp"],
-    ["assets/videos/choice-hammer-motion-mobile.mp4", "assets/posters/choice-hammer-motion-mobile.webp"]
+    ["assets/videos/choice-hammer-motion.mp4?v=stage36", "assets/posters/choice-hammer-motion.webp"],
+    ["assets/videos/choice-hammer-motion-mobile.mp4?v=stage36", "assets/posters/choice-hammer-motion-mobile.webp"]
   ]
 };
 let currentChoice = choiceTabs[0];
@@ -739,7 +739,7 @@ choiceButton.onclick = () => {
   enlarged.removeAttribute("aria-hidden");
   enlarged.muted = enlarged.controls = true;
   enlarged.currentTime = choiceVideo.currentTime;
-  showMedia(enlarged, currentChoice.textContent + " · AgentDexter without and with the Planner", choiceVideo.defaultPlaybackRate);
+  showMedia(enlarged, currentChoice.textContent + " · AgentDexter without Planner vs. AgentDexter", choiceVideo.defaultPlaybackRate);
 };
 loadChoice(currentChoice);
 
@@ -878,9 +878,9 @@ function scheduleWarmup() {
         attachInline(v, "auto");
       }
     }
-    // Only look one tab ahead, and only after both current clips are loaded.
+    // Only look one tab ahead, and only after all current clips are loaded.
     const current = running.filter(v => comparison.visible.has(v));
-    if (current.length !== 2 || !current.every(v => v.buffered.length && v.buffered.start(0) === 0 &&
+    if (!current.length || current.length !== all(".task-panel.active video", theater).length || !current.every(v => v.buffered.length && v.buffered.start(0) === 0 &&
         v.buffered.end(0) >= v.duration - .01)) return;
     const next = one(".task-panel.active", theater)?.nextElementSibling;
     if (next?.classList.contains("task-panel")) {
@@ -1247,17 +1247,17 @@ function enablePresentation() {
       ]
     },
     "comparisons": {
-      "title": "02 · Pure AGP 与 AgentDexter 的视频对比",
+      "title": "02 · HexaShell、Pure AGP 与 AgentDexter 的视频对比",
       "points": [
-        "螺丝刀第 5 次试验成功拧紧螺栓。",
-        "灯泡两组都完成了任务，重点看手腕和手指如何分担旋转。",
+        "螺丝刀任务中，HexaShell 和 Pure AGP 在展示的试验中均超时，AgentDexter 第 5 次试验成功。",
+        "灯泡任务中，HexaShell 第 2 次试验未能转满一圈，十次中成功五次。Pure AGP 和 AgentDexter 均成功十次。",
         "锤子要用平击面击中钉帽。"
       ]
     },
     "results": {
       "title": "05 · 任务成功率与效率",
       "points": [
-        "论文表 I 中，HexaShell（DexJoCo-X）成功 15/30，Pure AGP 成功 19/30，无 Planner 成功 20/30，AgentDexter 成功 25/30。",
+        "论文表 I 中，HexaShell（DexJoCo-X）成功 15/30，Pure AGP 成功 19/30，AgentDexter without Planner 成功 20/30，AgentDexter 成功 25/30。",
         "AgentDexter 相对 Pure AGP 总 token 用量减少 84.0%，统计包括重复读取的上下文。",
         "拧螺丝时，AgentDexter 成功 5/10，其余三种方法均为 0/10。"
       ]
