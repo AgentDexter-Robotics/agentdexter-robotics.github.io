@@ -588,13 +588,13 @@ all(".zoom-vid-btn, .detail-btn").forEach(button => {
 const chart = one(".chart");
 const plot = one(".bar-chart");
 const benchmarks = [
-  {task: "Hammer", trials: 10, wins: [9, 10, 10], rotation: [266.4, 220.9, 205.4], tokens: [1216, 242, 405]},
-  {task: "Light bulb", trials: 10, wins: [10, 10, 10], rotation: [1016.2, 379.9, 174.6], tokens: [2499, 444, 298]},
-  {task: "Screwdriver", trials: 10, wins: [0, 0, 5], rotation: [1316.3, 1215.3, 429.1], tokens: [12777, 4362, 1934]},
-  {task: "Overall", trials: 30, wins: [19, 20, 25], rotation: [866.3, 605.4, 269.7], tokens: [5497, 1682, 879]}
+  {task: "Hammer", trials: 10, wins: [10, 9, 10, 10], rotation: [396.0, 266.4, 220.9, 205.4], tokens: [726, 1216, 242, 405]},
+  {task: "Light bulb", trials: 10, wins: [5, 10, 10, 10], rotation: [1872.8, 1016.2, 379.9, 174.6], tokens: [1928, 2499, 444, 298]},
+  {task: "Screwdriver", trials: 10, wins: [0, 0, 0, 5], rotation: [1393.8, 1316.3, 1006.9, 429.1], tokens: [2537, 12777, 3596, 1934]},
+  {task: "Overall", trials: 30, wins: [15, 19, 20, 25], rotation: [1220.9, 866.3, 535.9, 269.7], tokens: [1730, 5497, 1427, 879]}
 ];
 const labels = all(".legend span").map(span => span.textContent);
-const axes = {success: 100, rotation: 1400, tokens: 14000};
+const axes = {success: 100, rotation: 2000, tokens: 14000};
 const descriptions = {
   success: "Success rate by task and method",
   rotation: "Mean cumulative tool center point rotation per trial, including failures",
@@ -971,9 +971,9 @@ showTrends(trendButtons[0]);
 // align trials by fraction completed, so every final map matches the paper.
 function setupWorkspace() {
   const tasks = {
-    bulb: ["assets/workspace/bulb.bin", [0.528, 0.340, 0.256], "51.5%", "installing the bulb"],
-    screwdriver: ["assets/workspace/screwdriver.bin", [0.472, 0.598, 0.339], "28.1%", "tightening the screw"],
-    hammer: ["assets/workspace/hammer.bin", [0.215, 0.193, 0.187], "13.0%", "hammering the nail"]
+    bulb: ["assets/workspace/bulb.bin?v=stage35", [0.514, 0.528, 0.340, 0.256], "51.5%", "installing the bulb", [10, 8, 3, 0]],
+    screwdriver: ["assets/workspace/screwdriver.bin?v=stage35", [0.507, 0.472, 0.563, 0.339], "28.1%", "tightening the screw", [9, 7, 7, 0]],
+    hammer: ["assets/workspace/hammer.bin?v=stage35", [0.314, 0.215, 0.193, 0.187], "13.0%", "hammering the nail", [1, 1, 0, 1]]
   };
   const root = one(".area-view");
   const tabs = all("[data-area]");
@@ -981,7 +981,7 @@ function setupWorkspace() {
   const slider = one("input", controls);
   const toggle = one(".play-toggle", controls);
   const last = Number(slider.max);
-  const width = 539, height = 460;
+  const width = 627, height = 535;
   const colors = ["f6f9fb","d2e9ee","b0dce4","8cccd7","68bbc9","42a7ba","208fa7","117990","0f637c","104b65","0b354d"];
   const palette = colors.map(hex => {
     const rgb = hex.match(/../g).map(c => parseInt(c, 16));
@@ -992,7 +992,7 @@ function setupWorkspace() {
     panel.className = "area-panel";
     panel.innerHTML = `<strong>${name}</strong><div class="area-map">
       <canvas width="${width}" height="${height}" role="img" aria-label="${name} arm coverage"></canvas></div>
-      <span class="area-value"></span><div class="area-bar"></div>`;
+      <span class="area-value"></span><div class="area-bar"></div><div class="area-limit"></div>`;
     one(".area-plots", root).append(panel);
     const ctx = one("canvas", panel).getContext("2d");
     const image = ctx.createImageData(width, height);
@@ -1004,17 +1004,19 @@ function setupWorkspace() {
   let frames, current = -1, visible = false, playing = !motion.matches;
   let raf, start;
 
-  // Each time bin holds horizontal runs, packed as length (14 bits) and
-  // pixel offset (18 bits). Adding or removing runs also supports scrubbing.
+  // Each time bin holds horizontal runs, packed as length (13 bits) and
+  // pixel offset (19 bits). Adding or removing runs also supports scrubbing.
   function unpack(data) {
     const words = new Uint32Array(data);
     let i = 0;
-    return maps.map(() => Array.from({length: last + 1}, () => {
+    const frames = maps.map(() => Array.from({length: last + 1}, () => {
       const size = words[i++];
       const runs = words.subarray(i, i + size);
       i += size;
       return runs;
     }));
+    if (i !== words.length) throw new Error("Invalid workspace animation");
+    return frames;
   }
   function showValue(map, area) {
     map.value.textContent = area.toFixed(3) + " m²";
@@ -1027,7 +1029,7 @@ function setupWorkspace() {
       for (let t = current; t !== next; t += step) {
         const runs = frames[index][step > 0 ? t + 1 : t];
         for (const run of runs) {
-          const offset = run & 0x3ffff, length = run >>> 18;
+          const offset = run & 0x7ffff, length = run >>> 19;
           map.total += step * length;
           for (let p = offset; p < offset + length; p++) {
             map.counts[p] += step;
@@ -1065,7 +1067,7 @@ function setupWorkspace() {
   }
   async function select(tab) {
     const key = task = tab.dataset.area;
-    const [url, values, reduction, activity] = tasks[key];
+    const [url, values, reduction, activity, limits] = tasks[key];
     tabs.forEach(button => button.setAttribute("aria-pressed", button === tab));
     one(".area-summary").innerHTML = `When ${activity}, AgentDexter sweeps <strong>${reduction} less area</strong> than Pure AGP on average over ten trials.`;
     current = -1;
@@ -1083,6 +1085,7 @@ function setupWorkspace() {
       map.pixels.fill(palette[0]);
       map.ctx.putImageData(map.image, 0, 0);
       showValue(map, values[i]);
+      one(".area-limit", map.panel).textContent = limits[i] + "/10 near limit";
     });
     try {
       if (!cache.has(key)) {
@@ -1254,9 +1257,9 @@ function enablePresentation() {
     "results": {
       "title": "05 · 任务成功率与效率",
       "points": [
-        "论文表 I 中，Pure AGP 成功 19/30，无 Planner 成功 20/30，AgentDexter 成功 25/30。",
+        "论文表 I 中，HexaShell（DexJoCo-X）成功 15/30，Pure AGP 成功 19/30，无 Planner 成功 20/30，AgentDexter 成功 25/30。",
         "AgentDexter 相对 Pure AGP 总 token 用量减少 84.0%，统计包括重复读取的上下文。",
-        "灯泡任务中，一条旋转指令平均覆盖 305 个底层控制步。"
+        "拧螺丝时，AgentDexter 成功 5/10，其余三种方法均为 0/10。"
       ]
     },
     "ablations": {

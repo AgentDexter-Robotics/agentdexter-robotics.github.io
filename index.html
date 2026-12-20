@@ -23,8 +23,8 @@
     <link rel="icon" type="image/svg+xml" href="assets/mark.svg" />
     <link rel="preload" href="assets/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="styles.css?v=stage34" />
-    <script defer src="app.js?v=stage34"></script>
+    <link rel="stylesheet" href="styles.css?v=stage35" />
+    <script defer src="app.js?v=stage35"></script>
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="symbols">
@@ -273,7 +273,7 @@
       <section id="results">
         <div class="wrap">
           <h2>Benchmark Results</h2>
-          <p class="intro">All three methods used the same reasoning model, gpt-6.3-astra, for ten trials per task. AgentDexter gained 20 percentage points over Pure AGP across the three tasks.</p>
+          <p class="intro">We evaluated all four methods with <span>gpt-6.3-astra</span> over ten trials per task. <span>HexaShell (DexJoCo-X)</span> used a <span>20-DoF Wuji 2</span> hand in <span>no-skill mode</span>.</p>
           <div class="results-plot">
             <div class="chart">
               <div class="segments metrics" role="group" aria-label="Chart metric">
@@ -281,11 +281,11 @@
                 <button aria-pressed="false" data-view="rotation">TCP Rotation (°)</button>
                 <button aria-pressed="false" data-view="tokens">Tokens (k)</button>
               </div>
-              <div class="legend"><span>Pure AGP</span><span>w/o Planner</span><span>AgentDexter</span></div>
+              <div class="legend"><span>HexaShell</span><span>Pure AGP</span><span>w/o Planner</span><span>AgentDexter</span></div>
               <div class="bar-chart" role="group" aria-label="Benchmark chart"></div>
             </div>
           </div>
-          <p class="takeaway">AgentDexter succeeded in <strong>25 of 30 trials (83.3%)</strong> using about <strong>one-sixth</strong> as many model tokens per trial as Pure AGP.</p>
+          <p class="takeaway">AgentDexter improves success from <strong>63.3% to 83.3%</strong> while requiring <strong>only one-sixth as many tokens</strong> as <span>Pure AGP</span>, the strongest external baseline we evaluated.</p>
         </div>
       </section>
 
@@ -429,6 +429,7 @@
                 <span class="area-percent">100%</span>
                 <button class="jump" data-action="end">Show final</button>
               </div>
+              <p class="limit-note">Near-limit counts cover full trials. Each trial counts once if any arm joint comes within 5° of its limit.</p>
               <p class="area-error" hidden>Animation unavailable. Showing the final mean areas.</p>
             </div>
           </article>
