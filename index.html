@@ -24,7 +24,7 @@
     <link rel="preload" href="assets/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="styles.css?v=stage32" />
-    <script defer src="app.js?v=stage32"></script>
+    <script defer src="app.js?v=stage33"></script>
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="symbols">
@@ -263,7 +263,7 @@
               </div>
               <div class="pipeline-detail" aria-live="polite" aria-atomic="true">
                 <h3>Agentic Reasoning</h3>
-                <p>The Planner breaks the task into steps before the robot moves. To tighten a bolt, it plans to turn the tip down just after pickup. The Executor checks the camera views and robot state as it carries out each step.</p>
+                <p>The Planner uses the task description and an initial view of the scene to outline the main steps. The Executor chooses each action based on the plan, camera feedback, and the robot’s current state.</p>
               </div>
             </div>
           </figure>
@@ -295,7 +295,7 @@
           <article class="study" id="planner">
             <div class="study-heading">
               <h3>Why plan ahead?</h3>
-              <p>AgentDexter’s <strong>Planner</strong> decides in advance when to use the arm or the fingers. Without it, the robot decides step by step. Both use the same hand controller.</p>
+              <p>AgentDexter’s <strong>Planner</strong> outlines the main steps of the task. We compare the same Executor and hand controller with and without this plan.</p>
               <div class="segments" role="group" aria-label="Planner comparison task">
                 <button data-choice="screwdriver" data-split="3.367" aria-pressed="true">Screwdriver</button>
                 <button data-choice="bulb" data-split="3.533" aria-pressed="false">Light Bulb</button>
