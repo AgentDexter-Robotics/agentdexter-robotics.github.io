@@ -693,12 +693,6 @@ const choiceVideo = choicePlayer.videos[0];
 const choiceButton = one(".choice-film");
 const choiceTabs = all("[data-choice]");
 const stacked = matchMedia("(max-width: 650px) and (orientation: portrait)");
-const choiceCaption = one(".choice-caption");
-const choiceCaptions = {
-  screwdriver: "With the Planner, the fingers point the tip down before the arm approaches the bolt. AgentDexter tightened the bolt in 5 of 10 trials with the Planner and 0 of 10 without it.",
-  bulb: "Both versions installed the bulb every time. The fingers turned the bulb before contact in 10 of 10 trials with the Planner and 1 of 10 without it.",
-  hammer: "The arm delivers the strike in both trials. Watch how the flat face of the hammer turns downward before the swing."
-};
 const choiceSources = {
   screwdriver: [
     ["assets/videos/choice-screwdriver-motion.mp4", "assets/posters/choice-screwdriver-motion.webp"],
@@ -718,7 +712,6 @@ function loadChoice(tab, position = 0) {
   currentChoice = tab;
   choiceTabs.forEach(button => button.setAttribute("aria-pressed", button === tab));
   const task = tab.dataset.choice;
-  choiceCaption.textContent = choiceCaptions[task];
   const [src, poster] = choiceSources[task][Number(stacked.matches)];
   const clip = inlineClips.get(choiceVideo);
   clip.reset();
