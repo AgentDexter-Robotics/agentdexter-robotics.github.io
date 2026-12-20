@@ -19,7 +19,18 @@ function configurePlayback(video, rate = playbackSpeed) {
   video.setAttribute("controlslist", "noplaybackrate");
 }
 
-// Keep the poster cheap and defer the MP4 until the clip itself is on screen.
+// Land directly on a linked section before observing videos along the way.
+if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior: "instant"});
+
+// data-src always names the original for the lightbox. Inline copies share
+// the same frames, clock and filename, including the mobile Planner films.
+function attachInline(video, preload) {
+  if (video.hasAttribute("src") || !video.dataset.src) return;
+  if (video.dataset.poster) video.poster = video.dataset.poster;
+  video.preload = preload;
+  video.src = "assets/inline/" + video.dataset.src.split("/").pop().split("?")[0];
+}
+
 const inlineClips = new WeakMap();
 const posters = new IntersectionObserver(entries => {
   for (const {target, isIntersecting} of entries) {
@@ -70,6 +81,8 @@ function watchClip(video, onBlocked) {
     }
     retries++;
     resumeAt = video.currentTime || resumeAt;
+    // A stale CDN edge may have the page before its new compact media.
+    if (video.error && retries === 2) video.src = video.dataset.src;
     video.load();
     start();
     waiting();
@@ -125,11 +138,7 @@ function watchClip(video, onBlocked) {
   const clip = {
     setPlaying(shouldPlay, preview = false) {
       // Even when paused, a newly selected task needs metadata for the slider.
-      if ((shouldPlay || preview) && !video.hasAttribute("src")) {
-        if (video.dataset.poster) video.poster = video.dataset.poster;
-        video.preload = preview ? "metadata" : "none";
-        video.src = video.dataset.src;
-      }
+      if (shouldPlay || preview) attachInline(video, preview ? "metadata" : "none");
       if (!shouldPlay) {
         requested = false;
         retries = 0;
@@ -847,6 +856,58 @@ motion.addEventListener("change", () => {
 scheduleGrasp();
 
 
+// Preload into the actual player, so scrolling or switching tabs can reuse
+// the same request. Give visible clips at least 3 seconds of playback first.
+const nearby = new Set();
+const pageVideos = [...players.flatMap(group => group.videos), ...graspClips];
+function bufferedAhead(video) {
+  if (video.readyState < 3 || video.seeking) return false;
+  const until = Math.min(video.duration - .01, video.currentTime + 3 * video.playbackRate);
+  for (let i = 0; i < video.buffered.length; i++) {
+    if (video.buffered.start(i) <= video.currentTime && video.buffered.end(i) >= until) return true;
+  }
+  return false;
+}
+let warmTimer;
+function scheduleWarmup() {
+  if (warmTimer || document.hidden || lightbox.open || motion.matches) return;
+  const network = navigator.connection;
+  if (network?.saveData || /2g/.test(network?.effectiveType)) return;
+  warmTimer = setTimeout(() => {
+    warmTimer = null;
+    if (document.hidden || lightbox.open || motion.matches) return;
+    const running = pageVideos.filter(v => !v.paused);
+    if (!running.every(bufferedAhead)) return;
+    for (const v of nearby) {
+      if (!v.closest("[hidden]") && !v.hasAttribute("src") && v.getBoundingClientRect().top >= innerHeight) {
+        attachInline(v, "auto");
+      }
+    }
+    // Only look one tab ahead, and only after both current clips are loaded.
+    const current = running.filter(v => comparison.visible.has(v));
+    if (current.length !== 2 || !current.every(v => v.buffered.length && v.buffered.start(0) === 0 &&
+        v.buffered.end(0) >= v.duration - .01)) return;
+    const next = one(".task-panel.active", theater)?.nextElementSibling;
+    if (next?.classList.contains("task-panel")) {
+      for (const v of all("video", next)) attachInline(v, "auto");
+    }
+  }, 350);
+}
+const previewObserver = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (entry.isIntersecting) nearby.add(entry.target);
+    else nearby.delete(entry.target);
+  }
+  scheduleWarmup();
+}, {rootMargin: "0px 0px 650px"});
+for (const v of pageVideos) {
+  previewObserver.observe(v);
+  v.addEventListener("progress", scheduleWarmup);
+  v.addEventListener("playing", scheduleWarmup);
+}
+document.addEventListener("visibilitychange", scheduleWarmup);
+lightbox.addEventListener("close", scheduleWarmup);
+
 // Read both lines from the same paired measurements shown in Table IV.
 const trendTable = one('[aria-labelledby="table-iv"].booktabs');
 const trendButtons = all(".trend-tabs button");
@@ -1188,10 +1249,10 @@ function enablePresentation() {
       ]
     },
     "comparisons": {
-      "title": "02 · 三种方法的视频对比",
+      "title": "02 · Pure AGP 与 AgentDexter 的视频对比",
       "points": [
         "螺丝刀第 5 次试验成功拧紧螺栓。",
-        "灯泡三组都完成了任务，重点看手腕和手指如何分担旋转。",
+        "灯泡两组都完成了任务，重点看手腕和手指如何分担旋转。",
         "锤子要用平击面击中钉帽。"
       ]
     },
