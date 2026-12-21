@@ -1069,7 +1069,7 @@ function setupWorkspace() {
     const key = task = tab.dataset.area;
     const [url, values, reduction, activity, limits] = tasks[key];
     tabs.forEach(button => button.setAttribute("aria-pressed", button === tab));
-    one(".area-summary").innerHTML = `When ${activity}, AgentDexter sweeps <strong>${reduction} less area</strong> than Pure AGP on average over ten trials.`;
+    one(".area-summary").innerHTML = `When ${activity}, AgentDexter sweeps <strong>${reduction} less area</strong> than AGP on average over ten trials.`;
     current = -1;
     frames = null;
     playing = !motion.matches;
@@ -1247,18 +1247,18 @@ function enablePresentation() {
       ]
     },
     "comparisons": {
-      "title": "02 · HexaShell、Pure AGP 与 AgentDexter 的视频对比",
+      "title": "02 · HexaShell、AGP 与 AgentDexter 的视频对比",
       "points": [
-        "螺丝刀任务中，HexaShell 和 Pure AGP 在展示的试验中均超时，AgentDexter 第 5 次试验成功。",
-        "灯泡任务中，HexaShell 第 2 次试验未能转满一圈，十次中成功五次。Pure AGP 和 AgentDexter 均成功十次。",
+        "螺丝刀任务中，HexaShell 和 AGP 在展示的试验中均超时，AgentDexter 第 5 次试验成功。",
+        "灯泡任务中，HexaShell 第 2 次试验未能转满一圈，十次中成功五次。AGP 和 AgentDexter 均成功十次。",
         "锤子要用平击面击中钉帽。"
       ]
     },
     "results": {
       "title": "05 · 任务成功率与效率",
       "points": [
-        "论文表 I 中，HexaShell（DexJoCo-X）成功 15/30，Pure AGP 成功 19/30，AgentDexter without Planner 成功 20/30，AgentDexter 成功 25/30。",
-        "AgentDexter 相对 Pure AGP 总 token 用量减少 84.0%，统计包括重复读取的上下文。",
+        "论文表 I 中，HexaShell（DexJoCo-X）成功 15/30，AGP 成功 19/30，AgentDexter without Planner 成功 20/30，AgentDexter 成功 25/30。",
+        "AgentDexter 相对 AGP 总 token 用量减少 84.0%，统计包括重复读取的上下文。",
         "拧螺丝时，AgentDexter 成功 5/10，其余三种方法均为 0/10。"
       ]
     },
