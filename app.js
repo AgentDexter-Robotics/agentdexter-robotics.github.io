@@ -480,7 +480,7 @@ const components = [
   {left: 1003, width: 678, title: "Language-to-Control Interface",
     text: "The interface translates “point the tip straight down” into possible positions and angles for the screwdriver. It rules out collisions and selects a pose the hand is likely to reach and hold."},
   {left: 1828, width: 932, title: "In-Hand Control Policy",
-    text: "System 0 predicts which poses the hand can reach and hold. Once the interface selects a target, this controller coordinates the fingers to turn the screwdriver while keeping it secure."}
+    text: "The reachability scorer estimates how likely the controller is to reach and hold each pose. The in-hand controller then coordinates the fingers to turn the screwdriver to the selected pose."}
 ];
 
 function selectComponent(index) {
@@ -1234,7 +1234,7 @@ function enablePresentation() {
     "motivations": {
       "title": "03 · 从语言指令到手指动作",
       "points": [
-        "智能体提出“让螺丝刀尖朝下”的要求。接口选出手能到达并保持的目标位姿，底层控制器 System 0 协调各根手指完成转动。",
+        "智能体提出“让螺丝刀尖朝下”的要求。接口选出当前抓握下最有可能到达并保持的目标位姿，手内控制器协调手指完成转动。",
         "这三项任务在接触前都要调整工具姿态，接触后锤子由手臂敲击，灯泡和螺丝刀则继续在手内旋转。"
       ]
     },
@@ -1243,7 +1243,7 @@ function enablePresentation() {
       "points": [
         "Planner 根据任务描述和初始场景制定整体计划。Executor 参考计划，结合实时观测决定下一步动作。",
         "以刀尖朝下为例，接口把指令转换为候选位姿，排除碰撞，再按可达性选择目标。",
-        "各工具单独训练控制器，部署时只需物体目标位姿。可达性评分头的梯度不回传到策略。"
+        "各工具单独训练控制器，部署时只需物体目标位姿。可达性损失的梯度只更新评分器。"
       ]
     },
     "comparisons": {
@@ -1265,8 +1265,8 @@ function enablePresentation() {
     "ablations": {
       "title": "06 · 规划与手内控制消融",
       "points": [
-        "两个版本使用相同的 Executor 和手内控制器。这里比较的是有无整体任务计划时的表现。每组展示两次独立试验，留意拿起工具后，是手腕转，还是工具在指间转。",
-        "加入可达性筛选后，保持成功率从 77.3% 提高到 90.4%。",
+        "两个版本使用相同的 Executor 和手内控制器。这里比较的是启用和关闭规划与重规划时的表现。每组展示两次独立试验，留意拿起工具后，是手腕转，还是工具在指间转。",
+        "加入可达性引导的局部采样后，位姿到达并保持的成功率从 77.3% 提高到 90.4%。",
         "切换任务并拖动进度条，观察十次试验中机械臂扫过的区域，颜色越深表示经过这里的试验越多。"
       ]
     },

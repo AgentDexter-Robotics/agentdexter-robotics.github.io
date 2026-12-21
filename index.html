@@ -24,7 +24,7 @@
     <link rel="preload" href="assets/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="styles.css?v=stage36" />
-    <script defer src="app.js?v=stage36"></script>
+    <script defer src="app.js?v=stage37"></script>
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="symbols">
@@ -103,10 +103,10 @@
                   <span class="goal-label"><svg role="img" aria-label="GPT"><use href="#i-gpt"></use></svg>:</span>
                   <span data-step="0">Grip and lift the screwdriver.</span>
                   <span data-step="303" hidden>Point the tip straight down.</span>
-                  <span data-step="445" hidden>Move the tip over the bolt.</span>
+                  <span data-step="445" hidden>Move the tip over the screw.</span>
                   <span data-step="715" hidden>Guide the tip into the recess.</span>
                   <span data-step="975" hidden>Correct the angle of the tip.</span>
-                  <span data-step="1181" hidden>Seat the tip in the bolt.</span>
+                  <span data-step="1181" hidden>Seat the bit in the screw recess.</span>
                   <span data-step="1610" hidden>Turn the handle clockwise.</span>
                 </span>
                 <button class="zoom-vid-btn" aria-label="Enlarge Screwdriver · AgentDexter · Success"><svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg></button>
@@ -253,16 +253,16 @@
               <p>“Point the screwdriver tip straight down.”</p>
             </li>
             <li>
-              <h3>Language-to-pose interface</h3>
-              <p>The interface selects a stable pose reachable from the current grasp.</p>
+              <h3>Language-to-Control Interface</h3>
+              <p>The interface selects a pose the hand is likely to reach and hold from its current grasp.</p>
             </li>
             <li>
-              <h3>System 0</h3>
-              <p>The low-level controller coordinates the fingers to turn the screwdriver while keeping a firm grip.</p>
+              <h3>In-Hand Controller</h3>
+              <p>The object-centric controller coordinates the fingers to turn the screwdriver while maintaining a functional grasp.</p>
             </li>
           </ol>
           <figure class="paper-fig" id="fig-1">
-            <button class="figure-view" aria-label="Enlarge the tool-use sequences"><img alt="Three sequences show grasping, reorientation, contact and tool use." height="922" loading="lazy" src="assets/figures/figure1_teaser.png?v=1219b" width="2800"/><svg class="icon" aria-hidden="true"><use href="#i-zoom"></use></svg></button>
+            <button class="figure-view" aria-label="Enlarge the tool-use sequences"><img alt="Three sequences show grasping, reorientation, contact and tool use." height="922" loading="lazy" src="assets/figures/figure1_teaser.png?v=stage37" width="2800"/><svg class="icon" aria-hidden="true"><use href="#i-zoom"></use></svg></button>
           </figure>
           <div class="resources">
             <span><svg class="icon" aria-hidden="true"><use href="#i-paper"></use></svg>arXiv <small>Coming soon</small></span>
@@ -279,7 +279,7 @@
             <div class="pipeline">
               <div class="pipeline-viewport">
                 <div class="pipeline-map" role="group" aria-label="AgentDexter components">
-                  <img alt="The Planner and Executor communicate with the in-hand policy through a language-to-control interface. The bottom row shows a Franka FR3 arm and two example hands, Sharpa Wave and Wuji 2." height="1438" loading="lazy" src="assets/figures/figure2_pipeline_hands.png?v=4820a6ee57" width="2800"/>
+                  <img alt="The Planner and Executor communicate with the in-hand policy through the Language-to-Control Interface. The bottom row shows a Franka FR3 arm and two example hands, SharpaWave and Wuji 2." height="1438" loading="lazy" src="assets/figures/figure2_pipeline_hands.png?v=stage37" width="2800"/>
                 </div>
               </div>
               <div class="pipeline-detail" aria-live="polite" aria-atomic="true">
@@ -294,7 +294,7 @@
       <section id="results">
         <div class="wrap">
           <h2>Benchmark Results</h2>
-          <p class="intro">We evaluated all four methods with <span>gpt-6.3-astra</span> over ten trials per task. <span>HexaShell (DexJoCo-X)</span> used a <span>20-DoF Wuji 2</span> hand in <span>no-skill mode</span>.</p>
+          <p class="intro">All four methods used <span>gpt-6.3-astra</span> with reasoning effort set to high for ten trials per task. <span>HexaShell (DexJoCo-X)</span> used a <span>20-DoF Wuji 2</span> hand in <span>no-skill mode</span>.</p>
           <div class="results-plot">
             <div class="chart">
               <div class="segments metrics" role="group" aria-label="Chart metric">
@@ -316,7 +316,7 @@
           <article class="study" id="planner">
             <div class="study-heading">
               <h3>Why plan ahead?</h3>
-              <p>AgentDexter’s <strong>Planner</strong> outlines the main steps of the task. We compare the same Executor and hand controller with and without this plan.</p>
+              <p>AgentDexter’s <strong>Planner</strong> outlines the main steps of the task. We compare the same Executor and in-hand controller with and without planning and replanning.</p>
               <div class="segments" role="group" aria-label="Planner comparison task">
                 <button data-choice="screwdriver" data-split="3.367" aria-pressed="true">Screwdriver</button>
                 <button data-choice="bulb" data-split="3.533" aria-pressed="false">Light Bulb</button>
@@ -339,22 +339,22 @@
           </article>
           <article class="study" id="grasp">
             <h3>How does an instruction become a target pose?</h3>
-            <p>Each outline marks a target pose. The hand succeeds if it holds the orange tool steady at that position and angle.</p>
+            <p>Each outline marks a target pose. The hand succeeds if it moves the orange tool to that pose and holds it steady.</p>
             <figure class="paper-fig" id="fig-4">
               <div class="grasp-demo" role="table" aria-label="Three ways to generate a target pose for each instruction. Counts show successes in eight trials.">
                 <div class="grasp-head" role="row">
                   <div role="columnheader"><strong>Instruction</strong></div>
-                  <div role="columnheader" data-short="From language">
-                    <strong>Pose from language</strong>
+                  <div role="columnheader" data-short="Raw pose">
+                    <strong>Raw pose</strong>
                     <span>A language model interprets the instruction. A solver calculates the tool’s target position and angle.</span>
                   </div>
-                  <div role="columnheader" data-short="Shift to avoid collisions">
-                    <strong>Shift to avoid collisions</strong>
+                  <div role="columnheader" data-short="+ Geometry">
+                    <strong>+ Geometry</strong>
                     <span>The solver moves the target just far enough to clear the palm and fingers, keeping the tool’s angle fixed.</span>
                   </div>
-                  <div role="columnheader" data-short="AgentDexter">
-                    <strong>Pose selected by AgentDexter</strong>
-                    <span>AgentDexter ranks nearby poses and picks the one the hand is most likely to reach and hold.</span>
+                  <div role="columnheader" data-short="+ Reachability">
+                    <strong>+ Reachability</strong>
+                    <span>The reachability scorer ranks nearby poses so AgentDexter can select the one the hand is most likely to reach and hold.</span>
                   </div>
                 </div>
               </div>
@@ -365,8 +365,8 @@
             </figure>
           </article>
           <article class="study" id="hold">
-            <h3>Hold success and object drops</h3>
-            <p class="trend-summary">Overall, moving the target to avoid collisions cut the drop rate from <strong>12.7%</strong> to <strong>5.6%</strong>. AgentDexter brought it down to <strong>1.1%</strong> by choosing the nearby pose the hand was most likely to hold.</p>
+            <h3>Reach-and-hold success and object drops</h3>
+            <p class="trend-summary">Overall, geometric optimization cut the drop rate from <strong>12.7%</strong> to <strong>5.6%</strong>. Reachability-guided local sampling reduced it further to <strong>1.1%</strong>.</p>
             <div class="segments trend-tabs" role="group" aria-label="Interface ablation task">
               <button aria-pressed="true" data-col="5">Overall</button>
               <button aria-pressed="false" data-col="2">Light bulb</button>
@@ -374,14 +374,14 @@
               <button aria-pressed="false" data-col="4">Screwdriver</button>
             </div>
             <div class="trend-pair">
-              <div class="trend"><h4>Hold success</h4><div class="trend-plot" role="img"></div></div>
+              <div class="trend"><h4>Reach-and-hold success</h4><div class="trend-plot" role="img"></div></div>
               <div class="trend"><h4>Object drops</h4><div class="trend-plot" role="img"></div></div>
             </div>
             <div class="trend-note"></div>
             <details>
               <summary>View Table IV and trial details</summary>
               <div class="table-wrap">
-                <p id="table-iv" class="table-cap"><strong>Table IV.</strong> Interface ablation across 128 commands and 8 paired seeds per command (1,024 rollouts per variant). Each pair gives hold success and drop rates in percent.</p>
+                <p id="table-iv" class="table-cap"><strong>Table IV.</strong> Interface ablation across 128 commands and 8 paired seeds per command (1,024 rollouts per variant). Each pair gives the reach-and-hold success rate and drop rate in percent.</p>
                 <div class="table-scroll" tabindex="0" role="region" aria-labelledby="table-iv">
                   <table aria-labelledby="table-iv" class="booktabs">
                     <thead>
@@ -396,7 +396,7 @@
                     </thead>
                     <tbody>
                       <tr>
-                        <td>Pose from language (<em>g</em><sub>raw</sub>)</td>
+                        <td>Raw pose (<em>g</em><sub>raw</sub>)</td>
                         <td>18.8%</td>
                         <td>76.5 / 4.9</td>
                         <td>74.7 / 0.0*</td>
@@ -404,7 +404,7 @@
                         <td>67.5% / 12.7%</td>
                       </tr>
                       <tr>
-                        <td>Shift to avoid collisions (<em>g</em><sub>nom</sub>)</td>
+                        <td>+ Geometry (<em>g</em><sub>nom</sub>)</td>
                         <td>0.0%</td>
                         <td>87.2 / 2.4</td>
                         <td>61.9 / 13.1</td>
@@ -412,7 +412,7 @@
                         <td>77.3% / 5.6%</td>
                       </tr>
                       <tr class="row-hi">
-                        <td><strong>AgentDexter (<em>g</em>*, Full)</strong></td>
+                        <td><strong>+ Reachability (<em>g</em>*)</strong></td>
                         <td><strong>0.0%</strong></td>
                         <td><strong>97.3 / 0.9</strong></td>
                         <td><strong>81.7 / 0.3</strong></td>
