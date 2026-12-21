@@ -695,16 +695,16 @@ const choiceTabs = all("[data-choice]");
 const stacked = matchMedia("(max-width: 650px) and (orientation: portrait)");
 const choiceSources = {
   screwdriver: [
-    ["assets/videos/choice-screwdriver-motion.mp4?v=stage36", "assets/posters/choice-screwdriver-motion.webp"],
-    ["assets/videos/choice-screwdriver-motion-mobile.mp4?v=stage36", "assets/posters/choice-screwdriver-motion-mobile.webp"]
+    ["assets/videos/choice-screwdriver-motion.mp4?v=stage39", "assets/posters/choice-screwdriver-motion.webp?v=stage39"],
+    ["assets/videos/choice-screwdriver-motion-mobile.mp4?v=stage39", "assets/posters/choice-screwdriver-motion-mobile.webp?v=stage39"]
   ],
   bulb: [
-    ["assets/videos/choice-bulb-motion.mp4?v=stage36", "assets/posters/choice-bulb-motion.webp"],
-    ["assets/videos/choice-bulb-motion-mobile.mp4?v=stage36", "assets/posters/choice-bulb-motion-mobile.webp"]
+    ["assets/videos/choice-bulb-motion.mp4?v=stage39", "assets/posters/choice-bulb-motion.webp?v=stage39"],
+    ["assets/videos/choice-bulb-motion-mobile.mp4?v=stage39", "assets/posters/choice-bulb-motion-mobile.webp?v=stage39"]
   ],
   hammer: [
-    ["assets/videos/choice-hammer-motion.mp4?v=stage36", "assets/posters/choice-hammer-motion.webp"],
-    ["assets/videos/choice-hammer-motion-mobile.mp4?v=stage36", "assets/posters/choice-hammer-motion-mobile.webp"]
+    ["assets/videos/choice-hammer-motion.mp4?v=stage39", "assets/posters/choice-hammer-motion.webp?v=stage39"],
+    ["assets/videos/choice-hammer-motion-mobile.mp4?v=stage39", "assets/posters/choice-hammer-motion-mobile.webp?v=stage39"]
   ]
 };
 let currentChoice = choiceTabs[0];
